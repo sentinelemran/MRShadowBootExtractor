@@ -1,6 +1,8 @@
 package com.mrshadow.bootextractor
 
+import android.Manifest
 import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.ComponentActivity
@@ -24,9 +26,29 @@ import rikka.shizuku.Shizuku
 class MainActivity : ComponentActivity() {
 
     private val mainViewModel: MainViewModel by viewModels()
+    private var shizukuPromptedOnce = false
+
+    private val permissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions()
+    ) { results ->
+        val allGranted = results.values.all { it }
+        mainViewModel.addLog(
+            if (allGranted) LogLevel.SUCCESS else LogLevel.WARN,
+            if (allGranted) "Storage permissions granted." else "Some storage permissions were denied."
+        )
+    }
 
     private val binderReceivedListener = Shizuku.OnBinderReceivedListener {
         mainViewModel.onShizukuBinderChanged(true)
+        if (!shizukuPromptedOnce) {
+            shizukuPromptedOnce = true
+            try {
+                if (Shizuku.pingBinder() && Shizuku.checkSelfPermission() != PackageManager.PERMISSION_GRANTED) {
+                    Shizuku.requestPermission(ShellExecutor.SHIZUKU_PERMISSION_REQUEST_CODE)
+                }
+            } catch (_: Throwable) {
+            }
+        }
     }
 
     private val binderDeadListener = Shizuku.OnBinderDeadListener {
@@ -44,9 +66,15 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        Shizuku.addBinderReceivedListenerSticky(binderReceivedListener)
-        Shizuku.addBinderDeadListener(binderDeadListener)
-        Shizuku.addRequestPermissionResultListener(permissionResultListener)
+        requestNeededPermissions()
+
+        try {
+            Shizuku.addBinderReceivedListenerSticky(binderReceivedListener)
+            Shizuku.addBinderDeadListener(binderDeadListener)
+            Shizuku.addRequestPermissionResultListener(permissionResultListener)
+        } catch (e: Throwable) {
+            mainViewModel.addLog(LogLevel.WARN, "Shizuku listener init skipped: ${e.message}")
+        }
 
         setContent {
             MrShadowTheme {
@@ -101,10 +129,33 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    private fun requestNeededPermissions() {
+        try {
+            val needed = buildList {
+                if (Build.VERSION.SDK_INT <= Build.VERSION_CODES.S_V2) {
+                    add(Manifest.permission.READ_EXTERNAL_STORAGE)
+                }
+                if (Build.VERSION.SDK_INT <= Build.VERSION_CODES.Q) {
+                    add(Manifest.permission.WRITE_EXTERNAL_STORAGE)
+                }
+            }.filter {
+                checkSelfPermission(it) != PackageManager.PERMISSION_GRANTED
+            }
+
+            if (needed.isNotEmpty()) {
+                permissionLauncher.launch(needed.toTypedArray())
+            }
+        } catch (_: Throwable) {
+        }
+    }
+
     override fun onDestroy() {
         super.onDestroy()
-        Shizuku.removeBinderReceivedListener(binderReceivedListener)
-        Shizuku.removeBinderDeadListener(binderDeadListener)
-        Shizuku.removeRequestPermissionResultListener(permissionResultListener)
+        try {
+            Shizuku.removeBinderReceivedListener(binderReceivedListener)
+            Shizuku.removeBinderDeadListener(binderDeadListener)
+            Shizuku.removeRequestPermissionResultListener(permissionResultListener)
+        } catch (_: Throwable) {
+        }
     }
 }

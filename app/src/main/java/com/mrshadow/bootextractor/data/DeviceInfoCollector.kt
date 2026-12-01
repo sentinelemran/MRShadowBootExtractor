@@ -7,6 +7,7 @@ import android.hardware.Sensor
 import android.hardware.SensorManager
 import android.hardware.camera2.CameraCharacteristics
 import android.hardware.camera2.CameraManager
+import android.hardware.display.DisplayManager
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.os.BatteryManager
@@ -14,7 +15,6 @@ import android.os.Build
 import android.os.Environment
 import android.os.StatFs
 import android.view.Display
-import android.view.WindowManager
 import com.mrshadow.bootextractor.model.DeviceInfoReport
 import java.io.File
 import java.util.Locale
@@ -47,7 +47,7 @@ class DeviceInfoCollector(private val context: Context) {
 
         val reportText = buildString {
             appendLine("========================================")
-            appendLine("  MR SHADOW BOOT EXTRACTOR - DEVICE INFO")
+            appendLine("       DEVICE INFO - SYSTEM REPORT      ")
             appendLine("========================================")
             appendLine("[SYSTEM]")
             appendLine("Manufacturer   : $manufacturer")
@@ -147,7 +147,7 @@ class DeviceInfoCollector(private val context: Context) {
                     }
                 }
             }
-        } catch (_: Exception) {
+        } catch (_: Throwable) {
         }
         val effectiveAvail = if (availableKb > 0L) availableKb else freeKb
         return Pair(totalKb * 1024L, effectiveAvail * 1024L)
@@ -162,7 +162,7 @@ class DeviceInfoCollector(private val context: Context) {
         return try {
             val stat = StatFs(Environment.getDataDirectory().path)
             Pair(stat.totalBytes, stat.availableBytes)
-        } catch (_: Exception) {
+        } catch (_: Throwable) {
             Pair(0L, 0L)
         }
     }
@@ -178,72 +178,74 @@ class DeviceInfoCollector(private val context: Context) {
     )
 
     private fun readBatteryInfo(): BatteryReading {
-        val intent = context.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
-        if (intent == null) {
-            return BatteryReading(0, "Unknown", "Unknown", 0f, 0, "Unknown", "None")
+        return try {
+            val intent = context.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+            if (intent == null) {
+                return BatteryReading(0, "Unknown", "Unknown", 0f, 0, "Unknown", "None")
+            }
+            val levelRaw = intent.getIntExtra(BatteryManager.EXTRA_LEVEL, -1)
+            val scaleRaw = intent.getIntExtra(BatteryManager.EXTRA_SCALE, 100)
+            val level = if (levelRaw >= 0 && scaleRaw > 0) (levelRaw * 100) / scaleRaw else 0
+
+            val status = when (intent.getIntExtra(BatteryManager.EXTRA_STATUS, -1)) {
+                BatteryManager.BATTERY_STATUS_CHARGING -> "Charging"
+                BatteryManager.BATTERY_STATUS_DISCHARGING -> "Discharging"
+                BatteryManager.BATTERY_STATUS_FULL -> "Full"
+                BatteryManager.BATTERY_STATUS_NOT_CHARGING -> "Not Charging"
+                else -> "Unknown"
+            }
+
+            val health = when (intent.getIntExtra(BatteryManager.EXTRA_HEALTH, -1)) {
+                BatteryManager.BATTERY_HEALTH_GOOD -> "Good"
+                BatteryManager.BATTERY_HEALTH_OVERHEAT -> "Overheat"
+                BatteryManager.BATTERY_HEALTH_DEAD -> "Dead"
+                BatteryManager.BATTERY_HEALTH_OVER_VOLTAGE -> "Over Voltage"
+                BatteryManager.BATTERY_HEALTH_COLD -> "Cold"
+                BatteryManager.BATTERY_HEALTH_UNSPECIFIED_FAILURE -> "Failure"
+                else -> "Unknown"
+            }
+
+            val plugged = when (intent.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0)) {
+                BatteryManager.BATTERY_PLUGGED_AC -> "AC"
+                BatteryManager.BATTERY_PLUGGED_USB -> "USB"
+                BatteryManager.BATTERY_PLUGGED_WIRELESS -> "Wireless"
+                else -> "Battery"
+            }
+
+            val tempTenths = intent.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, 0)
+            val voltageMv = intent.getIntExtra(BatteryManager.EXTRA_VOLTAGE, 0)
+            val tech = intent.getStringExtra(BatteryManager.EXTRA_TECHNOLOGY) ?: "Li-ion"
+
+            BatteryReading(
+                level = level,
+                status = status,
+                health = health,
+                tempC = tempTenths / 10f,
+                voltageMv = voltageMv,
+                tech = tech,
+                plugged = plugged
+            )
+        } catch (_: Throwable) {
+            BatteryReading(0, "Unknown", "Unknown", 0f, 0, "Unknown", "None")
         }
-        val levelRaw = intent.getIntExtra(BatteryManager.EXTRA_LEVEL, -1)
-        val scaleRaw = intent.getIntExtra(BatteryManager.EXTRA_SCALE, 100)
-        val level = if (levelRaw >= 0 && scaleRaw > 0) (levelRaw * 100) / scaleRaw else 0
-
-        val status = when (intent.getIntExtra(BatteryManager.EXTRA_STATUS, -1)) {
-            BatteryManager.BATTERY_STATUS_CHARGING -> "Charging"
-            BatteryManager.BATTERY_STATUS_DISCHARGING -> "Discharging"
-            BatteryManager.BATTERY_STATUS_FULL -> "Full"
-            BatteryManager.BATTERY_STATUS_NOT_CHARGING -> "Not Charging"
-            else -> "Unknown"
-        }
-
-        val health = when (intent.getIntExtra(BatteryManager.EXTRA_HEALTH, -1)) {
-            BatteryManager.BATTERY_HEALTH_GOOD -> "Good"
-            BatteryManager.BATTERY_HEALTH_OVERHEAT -> "Overheat"
-            BatteryManager.BATTERY_HEALTH_DEAD -> "Dead"
-            BatteryManager.BATTERY_HEALTH_OVER_VOLTAGE -> "Over Voltage"
-            BatteryManager.BATTERY_HEALTH_COLD -> "Cold"
-            BatteryManager.BATTERY_HEALTH_UNSPECIFIED_FAILURE -> "Failure"
-            else -> "Unknown"
-        }
-
-        val plugged = when (intent.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0)) {
-            BatteryManager.BATTERY_PLUGGED_AC -> "AC"
-            BatteryManager.BATTERY_PLUGGED_USB -> "USB"
-            BatteryManager.BATTERY_PLUGGED_WIRELESS -> "Wireless"
-            else -> "Battery"
-        }
-
-        val tempTenths = intent.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, 0)
-        val voltageMv = intent.getIntExtra(BatteryManager.EXTRA_VOLTAGE, 0)
-        val tech = intent.getStringExtra(BatteryManager.EXTRA_TECHNOLOGY) ?: "Li-ion"
-
-        return BatteryReading(
-            level = level,
-            status = status,
-            health = health,
-            tempC = tempTenths / 10f,
-            voltageMv = voltageMv,
-            tech = tech,
-            plugged = plugged
-        )
     }
 
     private fun readDisplayInfo(): Triple<String, Int, Float> {
-        val windowManager = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
         val densityDpi = context.resources.displayMetrics.densityDpi
-
-        val (width, height, refreshRate) = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            val bounds = windowManager.currentWindowMetrics.bounds
-            val display: Display? = context.display
-            Triple(bounds.width(), bounds.height(), display?.refreshRate ?: 60f)
-        } else {
-            @Suppress("DEPRECATION")
-            val display = windowManager.defaultDisplay
-            val dm = android.util.DisplayMetrics()
-            @Suppress("DEPRECATION")
-            display?.getRealMetrics(dm)
-            Triple(dm.widthPixels, dm.heightPixels, display?.refreshRate ?: 60f)
+        return try {
+            val dm = context.getSystemService(Context.DISPLAY_SERVICE) as DisplayManager
+            val display = dm.getDisplay(Display.DEFAULT_DISPLAY)
+            if (display != null) {
+                val mode = display.mode
+                Triple("${mode.physicalWidth}x${mode.physicalHeight}", densityDpi, mode.refreshRate)
+            } else {
+                val resDm = context.resources.displayMetrics
+                Triple("${resDm.widthPixels}x${resDm.heightPixels}", densityDpi, 60f)
+            }
+        } catch (_: Throwable) {
+            val resDm = context.resources.displayMetrics
+            Triple("${resDm.widthPixels}x${resDm.heightPixels}", densityDpi, 60f)
         }
-
-        return Triple("${width}x${height}", densityDpi, refreshRate)
     }
 
     private fun readCameraInfo(): List<String> {
@@ -274,7 +276,7 @@ class DeviceInfoCollector(private val context: Context) {
                 }
                 result.add("ID $id [$facing] - $mp [$hwLevel]")
             }
-        } catch (e: Exception) {
+        } catch (e: Throwable) {
             result.add("Camera query error: ${e.message}")
         }
         return result
@@ -304,7 +306,7 @@ class DeviceInfoCollector(private val context: Context) {
                 val iface = linkProps?.interfaceName ?: "N/A"
                 Pair("$transports ($validated)", iface)
             }
-        } catch (_: Exception) {
+        } catch (_: Throwable) {
             Pair("Unavailable", "N/A")
         }
     }
@@ -315,7 +317,7 @@ class DeviceInfoCollector(private val context: Context) {
             val sensors = sm.getSensorList(Sensor.TYPE_ALL)
             val names = sensors.map { "${it.name} (${it.vendor})" }
             Pair(sensors.size, names)
-        } catch (_: Exception) {
+        } catch (_: Throwable) {
             Pair(0, emptyList())
         }
     }
