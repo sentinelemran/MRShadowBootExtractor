@@ -49,12 +49,8 @@ data class ExtractionProgress(
 data class ToolApp(
     val id: String,
     val name: String,
-    val categoryEn: String,
-    val categoryBn: String,
-    val version: String,
-    val developer: String,
-    val descriptionEn: String,
-    val descriptionBn: String,
+    val filename: String,
+    val category: String,
     val downloadUrl: String
 )
 
@@ -99,7 +95,7 @@ data class MainUiState(
     val autoRefreshEnabled: Boolean = false,
     val deviceInfo: DeviceInfoReport = DeviceInfoReport(),
     val isLoadingDeviceInfo: Boolean = true,
-    val executionMode: ExecutionMode = ExecutionMode.AUTO,
+    val executionMode: ExecutionMode = ExecutionMode.SHIZUKU,
     val isRootAvailable: Boolean = false,
     val shizukuStatus: ShizukuStatus = ShizukuStatus(),
     val currentSlot: String = "Checking...",

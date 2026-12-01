@@ -62,8 +62,8 @@ fun ToolsScreen(
             Text(
                 text = tr(
                     isBn,
-                    "// ESSENTIAL TOOL REPOSITORY",
-                    "// প্রয়োজনীয় টুল রিপোজিটরি"
+                    "// ESSENTIAL TOOL REPOSITORY (${uiState.tools.size})",
+                    "// প্রয়োজনীয় টুল রিপোজিটরি (${uiState.tools.size})"
                 ),
                 style = MaterialTheme.typography.titleSmall
             )
@@ -71,8 +71,8 @@ fun ToolsScreen(
             Text(
                 text = tr(
                     isBn,
-                    "Loaded dynamically from assets/apps.json",
-                    "assets/apps.json থেকে লোডকৃত অফিশিয়াল টুল তালিকা"
+                    "Direct APK downloads for Root, ADB & Terminal tools",
+                    "Root, ADB এবং Terminal টুলগুলোর সরাসরি ডাউনলোড লিংক"
                 ),
                 style = MaterialTheme.typography.bodySmall,
                 color = NeonTextSecondary
@@ -86,7 +86,10 @@ fun ToolsScreen(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.weight(1f)
+                    ) {
                         Icon(Icons.Default.Build, contentDescription = null, tint = NeonGreen, modifier = Modifier.size(18.dp))
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
@@ -102,25 +105,17 @@ fun ToolsScreen(
                             .padding(horizontal = 6.dp, vertical = 2.dp)
                     ) {
                         Text(
-                            text = tool.version,
+                            text = tool.category,
                             style = MaterialTheme.typography.labelSmall,
                             color = NeonCyan
                         )
                     }
                 }
 
-                Spacer(modifier = Modifier.height(6.dp))
-
-                Text(
-                    text = "${tr(isBn, tool.categoryEn, tool.categoryBn)} • ${tool.developer}",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = NeonCyan
-                )
-
                 HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp), color = NeonBorder)
 
                 Text(
-                    text = tr(isBn, tool.descriptionEn, tool.descriptionBn),
+                    text = "${tr(isBn, "File:", "ফাইল:")} ${tool.filename}",
                     style = MaterialTheme.typography.bodySmall,
                     color = NeonTextPrimary
                 )

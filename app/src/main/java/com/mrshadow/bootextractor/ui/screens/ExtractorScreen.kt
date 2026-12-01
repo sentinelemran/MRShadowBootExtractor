@@ -42,6 +42,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.mrshadow.bootextractor.data.DeviceInfoCollector.Companion.formatBytes
+import com.mrshadow.bootextractor.data.ShellExecutor
 import com.mrshadow.bootextractor.model.ExecutionMode
 import com.mrshadow.bootextractor.model.MainUiState
 import com.mrshadow.bootextractor.model.PartitionInfo
@@ -69,6 +70,7 @@ fun ExtractorScreen(
     val isBn = uiState.isBangla
     val shizuku = uiState.shizukuStatus
     val extraction = uiState.extractionProgress
+    val orderedModes = listOf(ExecutionMode.SHIZUKU, ExecutionMode.ROOT, ExecutionMode.AUTO)
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -108,7 +110,7 @@ fun ExtractorScreen(
                     label = tr(isBn, "Root (su)", "রুট (su)"),
                     ok = uiState.isRootAvailable,
                     okText = tr(isBn, "GRANTED (UID 0)", "পাওয়া গেছে (UID 0)"),
-                    failText = tr(isBn, "NOT AVAILABLE", "পাওয়া যায়নি")
+                    failText = tr(isBn, "NOT GRANTED / TAP ROOT", "অনুমোদিত নয় / ROOT চাপুন")
                 )
                 StatusRow(
                     label = tr(isBn, "Shizuku Binder", "শিজুকু বাইন্ডার"),
@@ -162,7 +164,7 @@ fun ExtractorScreen(
         item {
             NeonCard {
                 Text(
-                    text = tr(isBn, "EXECUTION MODE", "এক্সিকিউশন মোড"),
+                    text = tr(isBn, "EXECUTION MODE (DEFAULT: SHIZUKU)", "এক্সিকিউশন মোড (ডিফল্ট: SHIZUKU)"),
                     style = MaterialTheme.typography.titleSmall
                 )
                 Spacer(modifier = Modifier.height(8.dp))
@@ -170,7 +172,7 @@ fun ExtractorScreen(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    ExecutionMode.entries.forEach { mode ->
+                    orderedModes.forEach { mode ->
                         val selected = uiState.executionMode == mode
                         OutlinedButton(
                             onClick = { onModeSelected(mode) },
@@ -212,7 +214,7 @@ fun ExtractorScreen(
                     }
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
-                        text = tr(isBn, "SCAN BOOT PARTITIONS", "বুট পার্টিশন স্ক্যান করুন"),
+                        text = tr(isBn, "SCAN BOOT & INIT_BOOT", "BOOT ও INIT_BOOT স্ক্যান করুন"),
                         style = MaterialTheme.typography.labelMedium
                     )
                 }
@@ -285,8 +287,8 @@ fun ExtractorScreen(
             Text(
                 text = tr(
                     isBn,
-                    "// DETECTED PARTITIONS (${uiState.partitions.size})",
-                    "// শনাক্তকৃত পার্টিশনসমূহ (${uiState.partitions.size})"
+                    "// BOOT & INIT_BOOT PARTITIONS (${uiState.partitions.size})",
+                    "// BOOT ও INIT_BOOT পার্টিশনসমূহ (${uiState.partitions.size})"
                 ),
                 style = MaterialTheme.typography.titleSmall
             )
@@ -301,8 +303,8 @@ fun ExtractorScreen(
                         Text(
                             text = tr(
                                 isBn,
-                                "No boot partitions visible yet. Ensure Root (su) or Shizuku is running & authorized, then tap SCAN.",
-                                "এখনো কোনো বুট পার্টিশন পাওয়া যায়নি। Root (su) অথবা Shizuku চালু ও অনুমোদিত করে SCAN বাটনে ট্যাপ করুন।"
+                                "No boot/init_boot partition visible yet. Select SHIZUKU or ROOT (grant permission popup), then tap SCAN.",
+                                "এখনো boot বা init_boot পার্টিশন দেখা যাচ্ছে না। SHIZUKU অথবা ROOT সিলেক্ট করে পারমিশন দিন, তারপর SCAN চাপুন।"
                             ),
                             style = MaterialTheme.typography.bodySmall,
                             color = NeonTextPrimary
@@ -354,6 +356,8 @@ private fun PartitionCard(
     enabled: Boolean,
     onExtract: () -> Unit
 ) {
+    val outputFileName = ShellExecutor.getOutputFileName(partition)
+
     NeonCard(borderColor = if (partition.isActiveSlot) NeonGreen else NeonBorder) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -398,7 +402,7 @@ private fun PartitionCard(
             color = NeonTextPrimary
         )
         Text(
-            text = "Node: ${partition.resolvedBlockPath}",
+            text = "Output: /sdcard/Download/$outputFileName",
             style = MaterialTheme.typography.bodySmall,
             color = NeonTextSecondary
         )
@@ -417,8 +421,8 @@ private fun PartitionCard(
             Text(
                 text = tr(
                     isBn,
-                    "EXTRACT ${partition.name.uppercase()}.IMG",
-                    "${partition.name.uppercase()}.IMG এক্সট্র্যাক্ট করুন"
+                    "EXTRACT ${outputFileName.uppercase()}",
+                    "$outputFileName এক্সট্র্যাক্ট করুন"
                 ),
                 style = MaterialTheme.typography.labelMedium
             )

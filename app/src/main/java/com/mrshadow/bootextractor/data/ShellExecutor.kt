@@ -28,7 +28,15 @@ class ShellExecutor {
 
     companion object {
         const val SHIZUKU_PERMISSION_REQUEST_CODE = 1001
-        private val TARGET_PARTITIONS = listOf("boot", "init_boot", "vendor_boot", "vbmeta")
+        private val TARGET_PARTITIONS = listOf("boot", "init_boot")
+
+        fun getOutputFileName(partition: PartitionInfo): String {
+            return when {
+                partition.isActiveSlot && partition.name.startsWith("init_boot") -> "init_boot.img"
+                partition.isActiveSlot && partition.name.startsWith("boot") -> "boot.img"
+                else -> "${partition.name}.img"
+            }
+        }
     }
 
     fun getShizukuStatus(): ShizukuStatus {
@@ -203,7 +211,7 @@ class ShellExecutor {
                 echo "ERR_NO_DIR"
                 exit 2
             fi
-            for p in boot boot_a boot_b init_boot init_boot_a init_boot_b vendor_boot vendor_boot_a vendor_boot_b vbmeta vbmeta_a vbmeta_b; do
+            for p in boot boot_a boot_b init_boot init_boot_a init_boot_b; do
                 TARGET="${'$'}DIR/${'$'}p"
                 if [ -e "${'$'}TARGET" ]; then
                     REAL=${'$'}(readlink -f "${'$'}TARGET" 2>/dev/null || echo "${'$'}TARGET")
@@ -258,7 +266,8 @@ class ShellExecutor {
         rootAvailable: Boolean,
         onProgress: (bytesWritten: Long, totalBytes: Long, progress: Float) -> Unit
     ): ShellResult = withContext(Dispatchers.IO) {
-        val outputPath = "/sdcard/Download/MR_SHADOW_${partition.name}.img"
+        val outputFileName = getOutputFileName(partition)
+        val outputPath = "/sdcard/Download/$outputFileName"
         val ddCommand =
             "mkdir -p /sdcard/Download && dd if=${partition.path} of=$outputPath bs=4096"
 

@@ -17,12 +17,8 @@ class ToolsRepository(private val context: Context) {
                     ToolApp(
                         id = obj.getString("id"),
                         name = obj.getString("name"),
-                        categoryEn = obj.getString("categoryEn"),
-                        categoryBn = obj.getString("categoryBn"),
-                        version = obj.getString("version"),
-                        developer = obj.getString("developer"),
-                        descriptionEn = obj.getString("descriptionEn"),
-                        descriptionBn = obj.getString("descriptionBn"),
+                        filename = obj.getString("filename"),
+                        category = obj.getString("category"),
                         downloadUrl = obj.getString("downloadUrl")
                     )
                 )

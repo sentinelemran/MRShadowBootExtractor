@@ -1,35 +1,79 @@
 [
   {
-    "id": "shizuku",
-    "name": "Shizuku",
-    "categoryEn": "System Bridge / ADB Privilege",
-    "categoryBn": "সিস্টেম ব্রিজ / ADB প্রিভিলেজ",
-    "version": "v13.5+",
-    "developer": "RikkaApps",
-    "descriptionEn": "Use system APIs and elevated shell commands directly via Wireless Debugging (ADB) or Root without needing a PC on Android 11+.",
-    "descriptionBn": "Android 11+ ডিভাইসে পিসি ছাড়াই Wireless Debugging (ADB) অথবা Root-এর মাধ্যমে সরাসরি সিস্টেম API এবং এলিভেটেড শেল কমান্ড চালানোর টুল।",
-    "downloadUrl": "https://github.com/RikkaApps/Shizuku/releases"
-  },
-  {
-    "id": "termux",
-    "name": "Termux",
-    "categoryEn": "Terminal Emulator & Linux Env",
-    "categoryBn": "টার্মিনাল এমুলেটর ও লিনাক্স এনভায়রনমেন্ট",
-    "version": "v0.118+",
-    "developer": "Fredrik Fornwall / Termux",
-    "descriptionEn": "Powerful terminal emulator with extensive Linux package collection for inspecting extracted boot images, magiskboot, and ADB/Fastboot scripting.",
-    "descriptionBn": "এক্সট্র্যাক্ট করা boot ইমেজ বিশ্লেষণ, magiskboot এবং ADB/Fastboot স্ক্রিপ্টিংয়ের জন্য শক্তিশালী লিনাক্স প্যাকেজসমৃদ্ধ টার্মিনাল এমুলেটর।",
-    "downloadUrl": "https://github.com/termux/termux-app/releases"
+    "id": "apatch",
+    "name": "APatch",
+    "filename": "APatch_11282_e8e4651_HEAD-release-signed.apk",
+    "category": "Root Manager",
+    "downloadUrl": "https://raw.githubusercontent.com/sentinelemran/Apps/main/APatch_11282_e8e4651_HEAD-release-signed.apk"
   },
   {
     "id": "magisk",
     "name": "Magisk",
-    "categoryEn": "Root & Boot Image Patcher",
-    "categoryBn": "রুট ও বুট ইমেজ প্যাচার",
-    "version": "v28.0+",
-    "developer": "topjohnwu",
-    "descriptionEn": "Systemless root solution for Android. Patch your extracted boot.img or init_boot.img directly inside Magisk Manager before flashing.",
-    "descriptionBn": "Android-এর জন্য সিস্টেমলেস রুট সলিউশন। ফ্ল্যাশ করার আগে এক্সট্র্যাক্ট করা boot.img বা init_boot.img সরাসরি Magisk দিয়ে প্যাচ করুন।",
-    "downloadUrl": "https://github.com/topjohnwu/Magisk/releases"
+    "filename": "Magisk-v30.7.apk",
+    "category": "Root Manager",
+    "downloadUrl": "https://raw.githubusercontent.com/sentinelemran/Apps/main/Magisk-v30.7.apk"
+  },
+  {
+    "id": "sukisu",
+    "name": "SukiSU",
+    "filename": "SukiSU_v4.3.0-r2_41150-release.apk",
+    "category": "Root Manager",
+    "downloadUrl": "https://raw.githubusercontent.com/sentinelemran/Apps/main/SukiSU_v4.3.0-r2_41150-release.apk"
+  },
+  {
+    "id": "kernelsu-next",
+    "name": "KernelSU Next",
+    "filename": "KernelSU_Next_v3.4.2_33355-release.apk",
+    "category": "Root Manager",
+    "downloadUrl": "https://raw.githubusercontent.com/sentinelemran/Apps/main/KernelSU_Next_v3.4.2_33355-release.apk"
+  },
+  {
+    "id": "kernelsu",
+    "name": "KernelSU",
+    "filename": "KernelSU_v3.3.1_32680-release.apk",
+    "category": "Root Manager",
+    "downloadUrl": "https://raw.githubusercontent.com/sentinelemran/Apps/main/KernelSU_v3.3.1_32680-release.apk"
+  },
+  {
+    "id": "kitsune-mask",
+    "name": "Kitsune Mask",
+    "filename": "kitsune mask.apk",
+    "category": "Root Manager",
+    "downloadUrl": "https://raw.githubusercontent.com/sentinelemran/Apps/main/kitsune%20mask.apk"
+  },
+  {
+    "id": "bugjaeger",
+    "name": "Bugjeager",
+    "filename": "Bugjaeger-2.5.apk",
+    "category": "Comand Manager",
+    "downloadUrl": "https://raw.githubusercontent.com/sentinelemran/Apps/main/Bugjaeger-2.5.apk"
+  },
+  {
+    "id": "termux-api",
+    "name": "Termux Api",
+    "filename": "com.termux.api_1002.apk",
+    "category": "Terminal Executor",
+    "downloadUrl": "https://raw.githubusercontent.com/sentinelemran/Apps/main/com.termux.api_1002.apk"
+  },
+  {
+    "id": "termux",
+    "name": "Termux",
+    "filename": "com.termux_1022.apk",
+    "category": "Terminal Emulator",
+    "downloadUrl": "https://github.com/sentinelemran/Apps/releases/download/Comander/com.termux_1022.apk"
+  },
+  {
+    "id": "shizuku",
+    "name": "Shizuku",
+    "filename": "Shizuku_13.6.0.r1086.2650830c.apk",
+    "category": "Root (non root)",
+    "downloadUrl": "https://github.com/sentinelemran/Apps/raw/refs/heads/main/Shizuku_13.6.0.r1086.2650830c.apk"
+  },
+  {
+    "id": "mt-manager",
+    "name": "MT Manager",
+    "filename": "MT.Manager.apk",
+    "category": "File Manager",
+    "downloadUrl": "https://github.com/sentinelemran/Apps/releases/download/Apps/MT.Manager.apk"
   }
 ]

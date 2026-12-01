@@ -187,8 +187,8 @@ fun SettingsScreen(
                 Text(
                     text = tr(
                         isBn,
-                        "Android System Tooling, Boot Image Utility & Root/Shizuku Developer.",
-                        "অ্যান্ড্রয়েড সিস্টেম টুলিং, বুট ইমেজ ইউটিলিটি ও রুট/শিজুকু ডেভেলপার।"
+                        "Android System Tooling, Boot Image Utility & Root/Shizuku Developer (@mr_shadow23).",
+                        "অ্যান্ড্রয়েড সিস্টেম টুলিং, বুট ইমেজ ইউটিলিটি ও রুট/শিজুকু ডেভেলপার (@mr_shadow23)।"
                     ),
                     style = MaterialTheme.typography.bodySmall,
                     color = NeonTextPrimary
@@ -202,7 +202,7 @@ fun SettingsScreen(
                 ) {
                     Button(
                         onClick = {
-                            openExternalUrl("https://wa.me/8801700000000", "WhatsApp")
+                            openExternalUrl("https://wa.me/message/AXTGUAHKBLIHL1", "WhatsApp")
                         },
                         modifier = Modifier.weight(1f),
                         shape = RoundedCornerShape(6.dp),
@@ -215,7 +215,7 @@ fun SettingsScreen(
 
                     OutlinedButton(
                         onClick = {
-                            openExternalUrl("https://t.me/mrshadow_dev", "Telegram")
+                            openExternalUrl("https://t.me/mr_shadow23", "Telegram")
                         },
                         modifier = Modifier.weight(1f),
                         shape = RoundedCornerShape(6.dp),
@@ -237,7 +237,7 @@ fun SettingsScreen(
                 )
                 HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp), color = NeonBorder)
                 Text(
-                    text = "App: MR SHADOW Boot Extractor v${BuildConfig.VERSION_NAME}",
+                    text = "App: Device Info (MR SHADOW) v${BuildConfig.VERSION_NAME}",
                     style = MaterialTheme.typography.bodySmall,
                     color = NeonTextPrimary
                 )

@@ -42,7 +42,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private var autoRefreshJob: Job? = null
 
     init {
-        addLog(LogLevel.INFO, "MR SHADOW Boot Extractor initialized.")
+        addLog(LogLevel.INFO, "Device Info (MR SHADOW) initialized.")
         refreshAllInitial()
     }
 
@@ -106,6 +106,37 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun setExecutionMode(mode: ExecutionMode) {
         _uiState.update { it.copy(executionMode = mode) }
         addLog(LogLevel.INFO, "Execution mode set to: ${mode.name}")
+
+        viewModelScope.launch {
+            when (mode) {
+                ExecutionMode.ROOT -> {
+                    addLog(LogLevel.CMD, "Requesting Root (su) permission...")
+                    val rootOk = shellExecutor.checkRootAvailable()
+                    _uiState.update { it.copy(isRootAvailable = rootOk) }
+                    addLog(
+                        if (rootOk) LogLevel.SUCCESS else LogLevel.ERROR,
+                        if (rootOk) "Root access granted (uid=0)." else "Root access denied or device not rooted."
+                    )
+                    if (rootOk) scanPartitions()
+                }
+                ExecutionMode.SHIZUKU -> {
+                    val status = shellExecutor.getShizukuStatus()
+                    _uiState.update { it.copy(shizukuStatus = status) }
+                    if (!status.isBinderAlive) {
+                        addLog(LogLevel.WARN, "Shizuku service is not running. Start Shizuku app first.")
+                    } else if (!status.isPermissionGranted) {
+                        addLog(LogLevel.INFO, "Requesting Shizuku permission...")
+                        shellExecutor.requestShizukuPermission()
+                    } else {
+                        addLog(LogLevel.SUCCESS, "Shizuku permission granted (UID ${status.uid}).")
+                        scanPartitions()
+                    }
+                }
+                ExecutionMode.AUTO -> {
+                    refreshPrivilegesAndSlot()
+                }
+            }
+        }
     }
 
     fun refreshDeviceInfo(silent: Boolean = false) {
@@ -113,20 +144,25 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             if (!silent) {
                 _uiState.update { it.copy(isLoadingDeviceInfo = true) }
             }
-            val report = withContext(Dispatchers.IO) {
-                deviceInfoCollector.collect()
-            }
-            _uiState.update {
-                it.copy(
-                    deviceInfo = report,
-                    isLoadingDeviceInfo = false
-                )
-            }
-            if (!silent) {
-                addLog(
-                    LogLevel.SUCCESS,
-                    "Device info refreshed (${report.manufacturer} ${report.model}, Android ${report.androidVersion})."
-                )
+            try {
+                val report = withContext(Dispatchers.IO) {
+                    deviceInfoCollector.collect()
+                }
+                _uiState.update {
+                    it.copy(
+                        deviceInfo = report,
+                        isLoadingDeviceInfo = false
+                    )
+                }
+                if (!silent) {
+                    addLog(
+                        LogLevel.SUCCESS,
+                        "Device info refreshed (${report.manufacturer} ${report.model}, Android ${report.androidVersion})."
+                    )
+                }
+            } catch (e: Throwable) {
+                _uiState.update { it.copy(isLoadingDeviceInfo = false) }
+                addLog(LogLevel.ERROR, "Device info error: ${e.message}")
             }
         }
     }
@@ -158,6 +194,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             if (granted) LogLevel.SUCCESS else LogLevel.ERROR,
             if (granted) "Shizuku permission granted." else "Shizuku permission denied by user."
         )
+        if (granted) {
+            scanPartitions()
+        }
     }
 
     fun requestShizukuPermission() {
@@ -172,9 +211,13 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun refreshPrivilegesAndSlot() {
         viewModelScope.launch {
-            val rootAvailable = shellExecutor.checkRootAvailable()
-            val shizukuStatus = shellExecutor.getShizukuStatus()
             val mode = _uiState.value.executionMode
+            val rootAvailable = if (mode == ExecutionMode.ROOT || mode == ExecutionMode.AUTO) {
+                shellExecutor.checkRootAvailable()
+            } else {
+                _uiState.value.isRootAvailable
+            }
+            val shizukuStatus = shellExecutor.getShizukuStatus()
             val slot = shellExecutor.detectCurrentSlot(mode, rootAvailable)
 
             _uiState.update {
@@ -187,7 +230,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
             addLog(
                 LogLevel.INFO,
-                "Privilege check -> Root: $rootAvailable | Shizuku Binder: ${shizukuStatus.isBinderAlive} | Shizuku Perm: ${shizukuStatus.isPermissionGranted} | Slot: $slot"
+                "Privilege check -> Mode: ${mode.name} | Root: $rootAvailable | Shizuku Binder: ${shizukuStatus.isBinderAlive} | Shizuku Perm: ${shizukuStatus.isPermissionGranted} | Slot: $slot"
             )
             scanPartitions()
         }
@@ -197,7 +240,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             _uiState.update { it.copy(isScanningPartitions = true) }
             val current = _uiState.value
-            addLog(LogLevel.CMD, "Scanning /dev/block/by-name/ using mode=${current.executionMode.name}")
+            addLog(LogLevel.CMD, "Scanning boot & init_boot in /dev/block/by-name/ (${current.executionMode.name})")
 
             val (list, result) = shellExecutor.scanBootPartitions(
                 currentSlot = current.currentSlot,
@@ -215,7 +258,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             if (list.isNotEmpty()) {
                 addLog(
                     LogLevel.SUCCESS,
-                    "Detected ${list.size} boot-related partition(s) via ${result.usedBackend}."
+                    "Detected ${list.size} boot/init_boot partition(s) via ${result.usedBackend}."
                 )
             } else {
                 val errDetail = result.stderr.ifBlank { result.stdout }.ifBlank { "No accessible partitions found." }
@@ -232,13 +275,83 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         if (state.extractionProgress.isExtracting) return
 
         val isBn = state.isBangla
-        val outputPath = "/sdcard/Download/MR_SHADOW_${partition.name}.img"
+        val outputFileName = ShellExecutor.getOutputFileName(partition)
+        val outputPath = "/sdcard/Download/$outputFileName"
 
         viewModelScope.launch {
-            addLog(
-                LogLevel.CMD,
-                "dd if=${partition.path} of=$outputPath bs=4096"
-            )
+            var rootOk = state.isRootAvailable
+
+            if (state.executionMode == ExecutionMode.ROOT) {
+                addLog(LogLevel.CMD, "Checking Root (su) permission before extraction...")
+                rootOk = shellExecutor.checkRootAvailable()
+                _uiState.update { it.copy(isRootAvailable = rootOk) }
+                if (!rootOk) {
+                    val msg = tr(
+                        _uiState.value.isBangla,
+                        "Root permission required/denied.",
+                        "রুট পারমিশন প্রয়োজন বা বাতিল করা হয়েছে।"
+                    )
+                    _uiState.update {
+                        it.copy(
+                            extractionProgress = ExtractionProgress(
+                                isExtracting = false,
+                                partitionName = partition.name,
+                                outputPath = outputPath,
+                                statusMessage = msg,
+                                isError = true
+                            )
+                        )
+                    }
+                    addLog(LogLevel.ERROR, "Root (su) permission denied.")
+                    return@launch
+                }
+            } else if (state.executionMode == ExecutionMode.SHIZUKU) {
+                val shizuku = shellExecutor.getShizukuStatus()
+                _uiState.update { it.copy(shizukuStatus = shizuku) }
+                if (!shizuku.isBinderAlive) {
+                    val msg = tr(
+                        _uiState.value.isBangla,
+                        "Shizuku is not running. Start Shizuku app first.",
+                        "শিজুকু চালু নেই। আগে Shizuku অ্যাপ থেকে সার্ভিস চালু করুন।"
+                    )
+                    _uiState.update {
+                        it.copy(
+                            extractionProgress = ExtractionProgress(
+                                isExtracting = false,
+                                partitionName = partition.name,
+                                outputPath = outputPath,
+                                statusMessage = msg,
+                                isError = true
+                            )
+                        )
+                    }
+                    addLog(LogLevel.ERROR, "Shizuku binder not alive.")
+                    return@launch
+                }
+                if (!shizuku.isPermissionGranted) {
+                    shellExecutor.requestShizukuPermission()
+                    val msg = tr(
+                        _uiState.value.isBangla,
+                        "Please allow Shizuku permission popup, then tap Extract again.",
+                        "শিজুকু পারমিশন Allow করে আবার Extract চাপুন।"
+                    )
+                    _uiState.update {
+                        it.copy(
+                            extractionProgress = ExtractionProgress(
+                                isExtracting = false,
+                                partitionName = partition.name,
+                                outputPath = outputPath,
+                                statusMessage = msg,
+                                isError = true
+                            )
+                        )
+                    }
+                    addLog(LogLevel.WARN, "Requested Shizuku permission before extraction.")
+                    return@launch
+                }
+            }
+
+            addLog(LogLevel.CMD, "dd if=${partition.path} of=$outputPath bs=4096")
 
             _uiState.update {
                 it.copy(
@@ -251,8 +364,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                         progress = 0f,
                         statusMessage = tr(
                             isBn,
-                            "Extracting ${partition.name}...",
-                            "${partition.name} এক্সট্র্যাক্ট হচ্ছে..."
+                            "Extracting $outputFileName...",
+                            "$outputFileName এক্সট্র্যাক্ট হচ্ছে..."
                         ),
                         isError = false
                     )
@@ -262,7 +375,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             val result = shellExecutor.extractPartition(
                 partition = partition,
                 mode = state.executionMode,
-                rootAvailable = state.isRootAvailable
+                rootAvailable = rootOk
             ) { written, total, progress ->
                 _uiState.update { current ->
                     current.copy(
@@ -291,7 +404,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                         )
                     )
                 }
-                addLog(LogLevel.SUCCESS, "[${result.usedBackend}] Extracted ${partition.name} -> $outputPath")
+                addLog(LogLevel.SUCCESS, "[${result.usedBackend}] Extracted $outputFileName -> $outputPath")
             } else {
                 val errText = result.stderr.ifBlank { "Exit code ${result.exitCode}" }
                 val failMsg = tr(
