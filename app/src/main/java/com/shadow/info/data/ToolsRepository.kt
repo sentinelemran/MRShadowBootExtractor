@@ -1,7 +1,7 @@
-package com.mrshadow.bootextractor.data
+package com.shadow.info.data
 
 import android.content.Context
-import com.mrshadow.bootextractor.model.ToolApp
+import com.shadow.info.model.ToolApp
 import org.json.JSONArray
 
 class ToolsRepository(private val context: Context) {

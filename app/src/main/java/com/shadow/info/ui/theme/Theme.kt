@@ -1,4 +1,4 @@
-package com.mrshadow.bootextractor.ui.theme
+package com.shadow.info.ui.theme
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Column

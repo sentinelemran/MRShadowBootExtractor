@@ -1,4 +1,4 @@
-package com.mrshadow.bootextractor.ui.screens
+package com.shadow.info.ui.screens
 
 import android.content.Intent
 import android.net.Uri
@@ -37,18 +37,18 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
-import com.mrshadow.bootextractor.BuildConfig
-import com.mrshadow.bootextractor.model.LogLevel
-import com.mrshadow.bootextractor.model.MainUiState
-import com.mrshadow.bootextractor.ui.theme.NeonBlack
-import com.mrshadow.bootextractor.ui.theme.NeonBorder
-import com.mrshadow.bootextractor.ui.theme.NeonCard
-import com.mrshadow.bootextractor.ui.theme.NeonCyan
-import com.mrshadow.bootextractor.ui.theme.NeonGreen
-import com.mrshadow.bootextractor.ui.theme.NeonSurfaceVariant
-import com.mrshadow.bootextractor.ui.theme.NeonTextPrimary
-import com.mrshadow.bootextractor.ui.theme.NeonTextSecondary
-import com.mrshadow.bootextractor.util.tr
+import com.shadow.info.BuildConfig
+import com.shadow.info.model.LogLevel
+import com.shadow.info.model.MainUiState
+import com.shadow.info.ui.theme.NeonBlack
+import com.shadow.info.ui.theme.NeonBorder
+import com.shadow.info.ui.theme.NeonCard
+import com.shadow.info.ui.theme.NeonCyan
+import com.shadow.info.ui.theme.NeonGreen
+import com.shadow.info.ui.theme.NeonSurfaceVariant
+import com.shadow.info.ui.theme.NeonTextPrimary
+import com.shadow.info.ui.theme.NeonTextSecondary
+import com.shadow.info.util.tr
 
 @Composable
 fun SettingsScreen(
@@ -144,8 +144,8 @@ fun SettingsScreen(
                         Text(
                             text = tr(
                                 isBn,
-                                "Refresh RAM, Battery, Network & Shizuku every 5s",
-                                "প্রতি ৫ সেকেন্ডে RAM, ব্যাটারি, নেটওয়ার্ক ও শিজুকু আপডেট করবে"
+                                "Refresh RAM, Battery & Network every 5s",
+                                "প্রতি ৫ সেকেন্ডে RAM, ব্যাটারি ও নেটওয়ার্ক আপডেট করবে"
                             ),
                             style = MaterialTheme.typography.bodySmall,
                             color = NeonTextSecondary
@@ -187,8 +187,8 @@ fun SettingsScreen(
                 Text(
                     text = tr(
                         isBn,
-                        "Android System Tooling, Boot Image Utility & Root/Shizuku Developer (@mr_shadow23).",
-                        "অ্যান্ড্রয়েড সিস্টেম টুলিং, বুট ইমেজ ইউটিলিটি ও রুট/শিজুকু ডেভেলপার (@mr_shadow23)।"
+                        "Android System Tooling, Firmware Finder & Root Utility Developer (@mr_shadow23).",
+                        "অ্যান্ড্রয়েড সিস্টেম টুলিং, ফার্মওয়্যার ফাইন্ডার ও রুট ইউটিলিটি ডেভেলপার (@mr_shadow23)।"
                     ),
                     style = MaterialTheme.typography.bodySmall,
                     color = NeonTextPrimary
@@ -247,7 +247,7 @@ fun SettingsScreen(
                     color = NeonTextSecondary
                 )
                 Text(
-                    text = "Architecture: Kotlin + Jetpack Compose + Material 3 + Shizuku",
+                    text = "Architecture: Kotlin + Jetpack Compose + Material 3 + Root Shell",
                     style = MaterialTheme.typography.bodySmall,
                     color = NeonTextSecondary
                 )

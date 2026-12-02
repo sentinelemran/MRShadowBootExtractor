@@ -1,4 +1,4 @@
-package com.mrshadow.bootextractor
+package com.shadow.info
 
 import android.Manifest
 import android.content.pm.PackageManager
@@ -15,18 +15,15 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.mrshadow.bootextractor.data.ShellExecutor
-import com.mrshadow.bootextractor.model.LogLevel
-import com.mrshadow.bootextractor.ui.navigation.MainAppScaffold
-import com.mrshadow.bootextractor.ui.theme.MrShadowTheme
-import com.mrshadow.bootextractor.util.tr
-import com.mrshadow.bootextractor.viewmodel.MainViewModel
-import rikka.shizuku.Shizuku
+import com.shadow.info.model.LogLevel
+import com.shadow.info.ui.navigation.MainAppScaffold
+import com.shadow.info.ui.theme.MrShadowTheme
+import com.shadow.info.util.tr
+import com.shadow.info.viewmodel.MainViewModel
 
 class MainActivity : ComponentActivity() {
 
     private val mainViewModel: MainViewModel by viewModels()
-    private var shizukuPromptedOnce = false
 
     private val permissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
@@ -38,43 +35,10 @@ class MainActivity : ComponentActivity() {
         )
     }
 
-    private val binderReceivedListener = Shizuku.OnBinderReceivedListener {
-        mainViewModel.onShizukuBinderChanged(true)
-        if (!shizukuPromptedOnce) {
-            shizukuPromptedOnce = true
-            try {
-                if (Shizuku.pingBinder() && Shizuku.checkSelfPermission() != PackageManager.PERMISSION_GRANTED) {
-                    Shizuku.requestPermission(ShellExecutor.SHIZUKU_PERMISSION_REQUEST_CODE)
-                }
-            } catch (_: Throwable) {
-            }
-        }
-    }
-
-    private val binderDeadListener = Shizuku.OnBinderDeadListener {
-        mainViewModel.onShizukuBinderChanged(false)
-    }
-
-    private val permissionResultListener =
-        Shizuku.OnRequestPermissionResultListener { requestCode, grantResult ->
-            if (requestCode == ShellExecutor.SHIZUKU_PERMISSION_REQUEST_CODE) {
-                val granted = grantResult == PackageManager.PERMISSION_GRANTED
-                mainViewModel.onShizukuPermissionResult(granted)
-            }
-        }
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
         requestNeededPermissions()
-
-        try {
-            Shizuku.addBinderReceivedListenerSticky(binderReceivedListener)
-            Shizuku.addBinderDeadListener(binderDeadListener)
-            Shizuku.addRequestPermissionResultListener(permissionResultListener)
-        } catch (e: Throwable) {
-            mainViewModel.addLog(LogLevel.WARN, "Shizuku listener init skipped: ${e.message}")
-        }
 
         setContent {
             MrShadowTheme {
@@ -111,13 +75,10 @@ class MainActivity : ComponentActivity() {
                     onRefreshDeviceInfo = { mainViewModel.refreshDeviceInfo(silent = false) },
                     onExportDeviceReport = { report ->
                         pendingReportText = report
-                        val fileName = "MR_SHADOW_Device_Info_${uiState.deviceInfo.model.replace(" ", "_")}.txt"
+                        val fileName = "Device_Info_${uiState.deviceInfo.model.replace(" ", "_")}.txt"
                         createDocumentLauncher.launch(fileName)
                     },
-                    onModeSelected = mainViewModel::setExecutionMode,
-                    onRefreshPrivileges = mainViewModel::refreshPrivilegesAndSlot,
-                    onRequestShizukuPermission = mainViewModel::requestShizukuPermission,
-                    onScanPartitions = mainViewModel::scanPartitions,
+                    onRequestRootAndScan = mainViewModel::requestRootAndScanPartitions,
                     onExtractPartition = mainViewModel::extractPartition,
                     onClearLogs = mainViewModel::clearLogs,
                     onGetLogsText = mainViewModel::getLogsAsText,
@@ -145,16 +106,6 @@ class MainActivity : ComponentActivity() {
             if (needed.isNotEmpty()) {
                 permissionLauncher.launch(needed.toTypedArray())
             }
-        } catch (_: Throwable) {
-        }
-    }
-
-    override fun onDestroy() {
-        super.onDestroy()
-        try {
-            Shizuku.removeBinderReceivedListener(binderReceivedListener)
-            Shizuku.removeBinderDeadListener(binderDeadListener)
-            Shizuku.removeRequestPermissionResultListener(permissionResultListener)
         } catch (_: Throwable) {
         }
     }

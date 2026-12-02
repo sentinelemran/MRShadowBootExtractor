@@ -1,4 +1,4 @@
-package com.mrshadow.bootextractor.ui.screens
+package com.shadow.info.ui.screens
 
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -41,20 +41,20 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
-import com.mrshadow.bootextractor.model.LogLevel
-import com.mrshadow.bootextractor.model.MainUiState
-import com.mrshadow.bootextractor.ui.theme.NeonAmber
-import com.mrshadow.bootextractor.ui.theme.NeonBlack
-import com.mrshadow.bootextractor.ui.theme.NeonBorder
-import com.mrshadow.bootextractor.ui.theme.NeonCard
-import com.mrshadow.bootextractor.ui.theme.NeonCyan
-import com.mrshadow.bootextractor.ui.theme.NeonGreen
-import com.mrshadow.bootextractor.ui.theme.NeonPurple
-import com.mrshadow.bootextractor.ui.theme.NeonRed
-import com.mrshadow.bootextractor.ui.theme.NeonSurface
-import com.mrshadow.bootextractor.ui.theme.NeonTextPrimary
-import com.mrshadow.bootextractor.ui.theme.NeonTextSecondary
-import com.mrshadow.bootextractor.util.tr
+import com.shadow.info.model.LogLevel
+import com.shadow.info.model.MainUiState
+import com.shadow.info.ui.theme.NeonAmber
+import com.shadow.info.ui.theme.NeonBlack
+import com.shadow.info.ui.theme.NeonBorder
+import com.shadow.info.ui.theme.NeonCard
+import com.shadow.info.ui.theme.NeonCyan
+import com.shadow.info.ui.theme.NeonGreen
+import com.shadow.info.ui.theme.NeonPurple
+import com.shadow.info.ui.theme.NeonRed
+import com.shadow.info.ui.theme.NeonSurface
+import com.shadow.info.ui.theme.NeonTextPrimary
+import com.shadow.info.ui.theme.NeonTextSecondary
+import com.shadow.info.util.tr
 
 @Composable
 fun LogsScreen(
@@ -103,7 +103,7 @@ fun LogsScreen(
                 Button(
                     onClick = {
                         val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                        cm.setPrimaryClip(ClipData.newPlainText("MR SHADOW Logs", onGetLogsText()))
+                        cm.setPrimaryClip(ClipData.newPlainText("Device Info Logs", onGetLogsText()))
                         Toast.makeText(
                             context,
                             tr(isBn, "Logs copied to clipboard!", "লগ ক্লিপবোর্ডে কপি হয়েছে!"),

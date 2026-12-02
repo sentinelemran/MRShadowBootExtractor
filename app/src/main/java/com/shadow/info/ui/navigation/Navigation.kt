@@ -1,4 +1,4 @@
-package com.mrshadow.bootextractor.ui.navigation
+package com.shadow.info.ui.navigation
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -13,7 +13,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Build
-import androidx.compose.material.icons.filled.Memory
+import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Smartphone
 import androidx.compose.material.icons.filled.Terminal
@@ -42,20 +42,21 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
-import com.mrshadow.bootextractor.model.MainUiState
-import com.mrshadow.bootextractor.model.PartitionInfo
-import com.mrshadow.bootextractor.ui.screens.DeviceInfoScreen
-import com.mrshadow.bootextractor.ui.screens.ExtractorScreen
-import com.mrshadow.bootextractor.ui.screens.LogsScreen
-import com.mrshadow.bootextractor.ui.screens.SettingsScreen
-import com.mrshadow.bootextractor.ui.screens.ToolsScreen
-import com.mrshadow.bootextractor.ui.theme.NeonBlack
-import com.mrshadow.bootextractor.ui.theme.NeonBorder
-import com.mrshadow.bootextractor.ui.theme.NeonGreen
-import com.mrshadow.bootextractor.ui.theme.NeonSurface
-import com.mrshadow.bootextractor.ui.theme.NeonSurfaceVariant
-import com.mrshadow.bootextractor.ui.theme.NeonTextSecondary
-import com.mrshadow.bootextractor.util.tr
+import com.shadow.info.model.LogLevel
+import com.shadow.info.model.MainUiState
+import com.shadow.info.model.PartitionInfo
+import com.shadow.info.ui.screens.DeviceInfoScreen
+import com.shadow.info.ui.screens.FindFirmwareScreen
+import com.shadow.info.ui.screens.LogsScreen
+import com.shadow.info.ui.screens.SettingsScreen
+import com.shadow.info.ui.screens.ToolsScreen
+import com.shadow.info.ui.theme.NeonBlack
+import com.shadow.info.ui.theme.NeonBorder
+import com.shadow.info.ui.theme.NeonGreen
+import com.shadow.info.ui.theme.NeonSurface
+import com.shadow.info.ui.theme.NeonSurfaceVariant
+import com.shadow.info.ui.theme.NeonTextSecondary
+import com.shadow.info.util.tr
 
 sealed class NavRoute(
     val route: String,
@@ -64,7 +65,7 @@ sealed class NavRoute(
     val titleBn: String
 ) {
     data object DeviceInfo : NavRoute("device_info", Icons.Default.Smartphone, "Device", "ডিভাইস")
-    data object Extractor : NavRoute("extractor", Icons.Default.Memory, "Extract", "এক্সট্র্যাক্ট")
+    data object FindFirmware : NavRoute("find_firmware", Icons.Default.Download, "Firmware", "ফার্মওয়্যার")
     data object Logs : NavRoute("logs", Icons.Default.Terminal, "Logs", "লগস")
     data object Tools : NavRoute("tools", Icons.Default.Build, "Tools", "টুলস")
     data object Settings : NavRoute("settings", Icons.Default.Settings, "Settings", "সেটিংস")
@@ -72,7 +73,7 @@ sealed class NavRoute(
 
 private val navItems = listOf(
     NavRoute.DeviceInfo,
-    NavRoute.Extractor,
+    NavRoute.FindFirmware,
     NavRoute.Logs,
     NavRoute.Tools,
     NavRoute.Settings
@@ -84,16 +85,13 @@ fun MainAppScaffold(
     uiState: MainUiState,
     onRefreshDeviceInfo: () -> Unit,
     onExportDeviceReport: (String) -> Unit,
-    onModeSelected: (com.mrshadow.bootextractor.model.ExecutionMode) -> Unit,
-    onRefreshPrivileges: () -> Unit,
-    onRequestShizukuPermission: () -> Unit,
-    onScanPartitions: () -> Unit,
+    onRequestRootAndScan: () -> Unit,
     onExtractPartition: (PartitionInfo) -> Unit,
     onClearLogs: () -> Unit,
     onGetLogsText: () -> String,
     onToggleLanguage: (Boolean) -> Unit,
     onToggleAutoRefresh: (Boolean) -> Unit,
-    onAddLog: (com.mrshadow.bootextractor.model.LogLevel, String) -> Unit
+    onAddLog: (LogLevel, String) -> Unit
 ) {
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
@@ -124,7 +122,7 @@ fun MainAppScaffold(
                                     .padding(horizontal = 6.dp, vertical = 2.dp)
                             ) {
                                 Text(
-                                    text = tr(uiState.isBangla, "BOOT EXTRACTOR", "বুট এক্সট্র্যাক্টর"),
+                                    text = tr(uiState.isBangla, "DEVICE INFO", "ডিভাইস ইনফো"),
                                     style = MaterialTheme.typography.labelSmall,
                                     color = NeonGreen
                                 )
@@ -202,14 +200,12 @@ fun MainAppScaffold(
                         onAddLog = onAddLog
                     )
                 }
-                composable(NavRoute.Extractor.route) {
-                    ExtractorScreen(
+                composable(NavRoute.FindFirmware.route) {
+                    FindFirmwareScreen(
                         uiState = uiState,
-                        onModeSelected = onModeSelected,
-                        onRefreshPrivileges = onRefreshPrivileges,
-                        onRequestShizukuPermission = onRequestShizukuPermission,
-                        onScanPartitions = onScanPartitions,
-                        onExtractPartition = onExtractPartition
+                        onRequestRootAndScan = onRequestRootAndScan,
+                        onExtractPartition = onExtractPartition,
+                        onAddLog = onAddLog
                     )
                 }
                 composable(NavRoute.Logs.route) {

@@ -1,4 +1,4 @@
-package com.mrshadow.bootextractor.ui.screens
+package com.shadow.info.ui.screens
 
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -28,6 +28,7 @@ import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Memory
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Save
+import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.Sensors
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Smartphone
@@ -49,18 +50,18 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.mrshadow.bootextractor.data.DeviceInfoCollector.Companion.formatBytes
-import com.mrshadow.bootextractor.model.LogLevel
-import com.mrshadow.bootextractor.model.MainUiState
-import com.mrshadow.bootextractor.ui.theme.NeonBlack
-import com.mrshadow.bootextractor.ui.theme.NeonBorder
-import com.mrshadow.bootextractor.ui.theme.NeonCard
-import com.mrshadow.bootextractor.ui.theme.NeonCyan
-import com.mrshadow.bootextractor.ui.theme.NeonGreen
-import com.mrshadow.bootextractor.ui.theme.NeonSurfaceVariant
-import com.mrshadow.bootextractor.ui.theme.NeonTextPrimary
-import com.mrshadow.bootextractor.ui.theme.NeonTextSecondary
-import com.mrshadow.bootextractor.util.tr
+import com.shadow.info.data.DeviceInfoCollector.Companion.formatBytes
+import com.shadow.info.model.LogLevel
+import com.shadow.info.model.MainUiState
+import com.shadow.info.ui.theme.NeonBlack
+import com.shadow.info.ui.theme.NeonBorder
+import com.shadow.info.ui.theme.NeonCard
+import com.shadow.info.ui.theme.NeonCyan
+import com.shadow.info.ui.theme.NeonGreen
+import com.shadow.info.ui.theme.NeonSurfaceVariant
+import com.shadow.info.ui.theme.NeonTextPrimary
+import com.shadow.info.ui.theme.NeonTextSecondary
+import com.shadow.info.util.tr
 import java.util.Locale
 
 @Composable
@@ -79,35 +80,35 @@ fun DeviceInfoScreen(
         contentPadding = PaddingValues(14.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
+        // Hero Summary + Report Actions
         item {
-            NeonCard {
+            NeonCard(borderColor = NeonGreen) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text(
-                        text = tr(isBn, "// DEVICE DIAGNOSTICS", "// ডিভাইস ডায়াগনস্টিকস"),
-                        style = MaterialTheme.typography.titleSmall
-                    )
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = "${info.manufacturer} ${info.model}".trim().ifBlank { "Loading..." },
+                            style = MaterialTheme.typography.headlineSmall,
+                            color = NeonGreen
+                        )
+                        Text(
+                            text = "Android ${info.androidVersion} (API ${info.sdkInt}) • ${info.socInfo}",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = NeonCyan
+                        )
+                    }
                     OutlinedButton(
                         onClick = onRefresh,
                         shape = RoundedCornerShape(6.dp),
                         border = BorderStroke(1.dp, NeonBorder),
                         contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)
                     ) {
-                        Icon(
-                            imageVector = Icons.Default.Refresh,
-                            contentDescription = null,
-                            tint = NeonGreen,
-                            modifier = Modifier.size(16.dp)
-                        )
+                        Icon(Icons.Default.Refresh, contentDescription = null, tint = NeonGreen, modifier = Modifier.size(16.dp))
                         Spacer(modifier = Modifier.width(4.dp))
-                        Text(
-                            text = tr(isBn, "REFRESH", "রিফ্রেশ"),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = NeonGreen
-                        )
+                        Text(tr(isBn, "REFRESH", "রিফ্রেশ"), style = MaterialTheme.typography.labelSmall, color = NeonGreen)
                     }
                 }
 
@@ -120,13 +121,13 @@ fun DeviceInfoScreen(
                     Button(
                         onClick = {
                             val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                            cm.setPrimaryClip(ClipData.newPlainText("MR SHADOW Device Report", info.formattedTextReport))
+                            cm.setPrimaryClip(ClipData.newPlainText("Device Info Report", info.formattedTextReport))
                             Toast.makeText(
                                 context,
                                 tr(isBn, "Full report copied!", "সম্পূর্ণ রিপোর্ট কপি হয়েছে!"),
                                 Toast.LENGTH_SHORT
                             ).show()
-                            onAddLog(LogLevel.INFO, "Device info report copied to clipboard.")
+                            onAddLog(LogLevel.INFO, "Full device info report copied.")
                         },
                         modifier = Modifier.weight(1f),
                         shape = RoundedCornerShape(6.dp),
@@ -142,7 +143,7 @@ fun DeviceInfoScreen(
                         onClick = {
                             val shareIntent = Intent(Intent.ACTION_SEND).apply {
                                 type = "text/plain"
-                                putExtra(Intent.EXTRA_SUBJECT, "MR SHADOW Device Report - ${info.model}")
+                                putExtra(Intent.EXTRA_SUBJECT, "Device Info Report - ${info.model}")
                                 putExtra(Intent.EXTRA_TEXT, info.formattedTextReport)
                             }
                             context.startActivity(
@@ -151,7 +152,7 @@ fun DeviceInfoScreen(
                                     tr(isBn, "Share Device Report", "ডিভাইস রিপোর্ট শেয়ার করুন")
                                 )
                             )
-                            onAddLog(LogLevel.INFO, "Opened share sheet for device report.")
+                            onAddLog(LogLevel.INFO, "Shared device info report.")
                         },
                         modifier = Modifier.weight(1f),
                         shape = RoundedCornerShape(6.dp),
@@ -178,25 +179,64 @@ fun DeviceInfoScreen(
             }
         }
 
+        // System & Build Card
         item {
             SectionCard(
                 icon = Icons.Default.Smartphone,
-                title = tr(isBn, "SYSTEM & HARDWARE", "সিস্টেম ও হার্ডওয়্যার")
+                title = tr(isBn, "SYSTEM & BUILD DETAILS", "সিস্টেম ও বিল্ড বিস্তারিত")
             ) {
                 InfoRow(tr(isBn, "Manufacturer", "নির্মাতা"), info.manufacturer)
                 InfoRow(tr(isBn, "Brand / Model", "ব্র্যান্ড / মডেল"), "${info.brand} / ${info.model}")
-                InfoRow(tr(isBn, "Device / Board", "ডিভাইস / বোর্ড"), "${info.device} / ${info.board}")
-                InfoRow(tr(isBn, "Hardware", "হার্ডওয়্যার"), info.hardware)
+                InfoRow(tr(isBn, "Codename / Product", "কোডনেম / প্রোডাক্ট"), "${info.device} / ${info.product}")
+                InfoRow(tr(isBn, "Board / Hardware", "বোর্ড / হার্ডওয়্যার"), "${info.board} / ${info.hardware}")
                 InfoRow(tr(isBn, "Android OS", "Android ভার্সন"), "${info.androidVersion} (API ${info.sdkInt})")
                 InfoRow(tr(isBn, "Security Patch", "সিকিউরিটি প্যাচ"), info.securityPatch)
+                InfoRow(tr(isBn, "Build ID", "বিল্ড আইডি"), info.buildId)
+                InfoRow(tr(isBn, "Build Display", "বিল্ড ডিসপ্লে"), info.buildDisplay)
+                InfoRow(tr(isBn, "Incremental", "ইনক্রিমেন্টাল"), info.buildIncremental)
+                InfoRow(tr(isBn, "Build Type", "বিল্ড টাইপ"), info.buildType)
                 InfoRow(tr(isBn, "Bootloader", "বুটলোডার"), info.bootloader)
-                InfoRow(tr(isBn, "CPU ABIs", "CPU আর্কিটেকচার"), "${info.cpuAbis} (${info.cpuCores} Cores)")
+                InfoRow(tr(isBn, "Baseband / Radio", "বেসব্যান্ড / রেডিও"), info.radioVersion)
+                InfoRow(tr(isBn, "Kernel Version", "কার্নেল ভার্সন"), info.kernelVersion)
+                InfoRow(tr(isBn, "Uptime", "আপটাইম"), info.uptime)
+                InfoRow(tr(isBn, "Fingerprint", "ফিঙ্গারপ্রিন্ট"), info.fingerprint)
             }
         }
 
+        // Security & Boot State Card
+        item {
+            SectionCard(
+                icon = Icons.Default.Security,
+                title = tr(isBn, "BOOT & SECURITY STATE", "বুট ও সিকিউরিটি অবস্থা")
+            ) {
+                InfoRow(tr(isBn, "Active A/B Slot", "সক্রিয় A/B স্লট"), info.activeSlot)
+                InfoRow(tr(isBn, "Verified Boot", "ভেরিফায়েড বুট"), info.verifiedBootState)
+                InfoRow(
+                    tr(isBn, "SU Binary", "SU বাইনারি"),
+                    if (info.suBinaryDetected) tr(isBn, "Detected", "শনাক্ত হয়েছে")
+                    else tr(isBn, "Not Detected", "পাওয়া যায়নি")
+                )
+            }
+        }
+
+        // CPU & GPU Card
         item {
             SectionCard(
                 icon = Icons.Default.Memory,
+                title = tr(isBn, "CPU, SOC & GPU", "CPU, SoC ও GPU")
+            ) {
+                InfoRow(tr(isBn, "SoC / Chipset", "চিপসেট"), info.socInfo)
+                InfoRow(tr(isBn, "CPU Cores", "CPU কোর"), "${info.cpuCores} Cores")
+                InfoRow(tr(isBn, "Supported ABIs", "সাপোর্টেড ABI"), info.cpuAbis)
+                InfoRow(tr(isBn, "CPU Freq (Core 0)", "CPU ফ্রিকোয়েন্সি"), info.cpuFreqRange)
+                InfoRow(tr(isBn, "OpenGL ES", "গ্রাফিক্স API"), "OpenGL ES ${info.glEsVersion}")
+            }
+        }
+
+        // Memory & Storage Card
+        item {
+            SectionCard(
+                icon = Icons.Default.Storage,
                 title = tr(isBn, "MEMORY & STORAGE", "মেমোরি ও স্টোরেজ")
             ) {
                 val ramUsed = (info.totalRamBytes - info.availableRamBytes).coerceAtLeast(0L)
@@ -213,12 +253,14 @@ fun DeviceInfoScreen(
                     trackColor = NeonSurfaceVariant,
                     strokeCap = StrokeCap.Round
                 )
+                InfoRow(tr(isBn, "Swap Total / Free", "Swap মোট / ফ্রি"), "${formatBytes(info.swapTotalBytes)} / ${formatBytes(info.swapFreeBytes)}")
 
-                Spacer(modifier = Modifier.height(6.dp))
+                HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp), color = NeonBorder)
+
                 val storageUsed = (info.totalStorageBytes - info.freeStorageBytes).coerceAtLeast(0L)
                 val storageRatio = if (info.totalStorageBytes > 0L) storageUsed.toFloat() / info.totalStorageBytes.toFloat() else 0f
-                InfoRow(tr(isBn, "Internal Storage", "ইন্টারনাল স্টোরেজ"), formatBytes(info.totalStorageBytes))
-                InfoRow(tr(isBn, "Storage Free", "ফ্রি স্টোরেজ"), formatBytes(info.freeStorageBytes))
+                InfoRow(tr(isBn, "Internal (/data)", "ইন্টারনাল (/data)"), formatBytes(info.totalStorageBytes))
+                InfoRow(tr(isBn, "Data Free", "ফ্রি স্পেস"), formatBytes(info.freeStorageBytes))
                 LinearProgressIndicator(
                     progress = { storageRatio.coerceIn(0f, 1f) },
                     modifier = Modifier
@@ -229,43 +271,55 @@ fun DeviceInfoScreen(
                     trackColor = NeonSurfaceVariant,
                     strokeCap = StrokeCap.Round
                 )
+                InfoRow(tr(isBn, "System Root (/)", "সিস্টেম রুট (/)"), "${formatBytes(info.rootStorageTotalBytes)} (Free: ${formatBytes(info.rootStorageFreeBytes)})")
             }
         }
 
+        // Battery Card
         item {
             SectionCard(
                 icon = Icons.Default.BatteryChargingFull,
-                title = tr(isBn, "BATTERY TELEMETRY", "ব্যাটারি তথ্য")
+                title = tr(isBn, "BATTERY TELEMETRY", "ব্যাটারি টেলিমেট্রি")
             ) {
                 InfoRow(tr(isBn, "Charge Level", "চার্জ লেভেল"), "${info.batteryLevel}%")
                 InfoRow(tr(isBn, "Status / Source", "স্ট্যাটাস / সোর্স"), "${info.batteryStatus} (${info.batteryPlugged})")
                 InfoRow(tr(isBn, "Health", "হেলথ"), info.batteryHealth)
                 InfoRow(tr(isBn, "Temperature", "তাপমাত্রা"), "${String.format(Locale.US, "%.1f", info.batteryTempCelsius)} °C")
                 InfoRow(tr(isBn, "Voltage", "ভোল্টেজ"), "${info.batteryVoltageMv} mV")
+                InfoRow(tr(isBn, "Current Draw", "কারেন্ট ফ্লো"), "${info.batteryCurrentMa} mA")
                 InfoRow(tr(isBn, "Technology", "টেকনোলজি"), info.batteryTech)
             }
         }
 
+        // Display Card
         item {
             SectionCard(
                 icon = Icons.Default.AspectRatio,
-                title = tr(isBn, "DISPLAY & NETWORK", "ডিসপ্লে ও নেটওয়ার্ক")
+                title = tr(isBn, "DISPLAY & HDR", "ডিসপ্লে ও HDR")
             ) {
                 InfoRow(tr(isBn, "Resolution", "রেজোলিউশন"), info.displayResolution)
-                InfoRow(tr(isBn, "Density", "ডেনসিটি"), "${info.displayDensityDpi} dpi")
-                InfoRow(tr(isBn, "Refresh Rate", "রিফ্রেশ রেট"), "${String.format(Locale.US, "%.1f", info.displayRefreshRateHz)} Hz")
-                HorizontalDivider(modifier = Modifier.padding(vertical = 6.dp), color = NeonBorder)
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Default.Wifi, contentDescription = null, tint = NeonCyan, modifier = Modifier.size(16.dp))
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text(tr(isBn, "Network", "নেটওয়ার্ক"), style = MaterialTheme.typography.labelMedium, color = NeonCyan)
-                }
-                Spacer(modifier = Modifier.height(4.dp))
-                InfoRow(tr(isBn, "State", "অবস্থা"), info.networkStatus)
-                InfoRow(tr(isBn, "Interface", "ইন্টারফেস"), info.networkInterface)
+                InfoRow(tr(isBn, "Density", "ডেনসিটি"), "${info.displayDensityDpi} dpi (${info.displayDensityBucket})")
+                InfoRow(tr(isBn, "Current Refresh", "বর্তমান রিফ্রেশ"), "${String.format(Locale.US, "%.1f", info.displayRefreshRateHz)} Hz")
+                InfoRow(tr(isBn, "Supported Rates", "সাপোর্টেড রেট"), info.displaySupportedRates)
+                InfoRow(tr(isBn, "HDR Capabilities", "HDR সাপোর্ট"), info.displayHdrSupport)
             }
         }
 
+        // Network Card
+        item {
+            SectionCard(
+                icon = Icons.Default.Wifi,
+                title = tr(isBn, "NETWORK & CONNECTIVITY", "নেটওয়ার্ক ও কানেক্টিভিটি")
+            ) {
+                InfoRow(tr(isBn, "Connection State", "কানেকশন অবস্থা"), info.networkStatus)
+                InfoRow(tr(isBn, "Interface", "ইন্টারফেস"), info.networkInterface)
+                InfoRow(tr(isBn, "IP Addresses", "IP ঠিকানা"), info.networkIps)
+                InfoRow(tr(isBn, "DNS Servers", "DNS সার্ভার"), info.networkDns)
+                InfoRow(tr(isBn, "Link Bandwidth", "ব্যান্ডউইথ"), info.networkBandwidth)
+            }
+        }
+
+        // Camera Card
         item {
             SectionCard(
                 icon = Icons.Default.CameraAlt,
@@ -289,47 +343,20 @@ fun DeviceInfoScreen(
             }
         }
 
+        // Sensors Card
         item {
             SectionCard(
                 icon = Icons.Default.Sensors,
                 title = tr(isBn, "SENSORS (${info.sensorCount})", "সেন্সর (${info.sensorCount})")
             ) {
-                info.sensorNames.take(15).forEach { sensor ->
+                info.sensorNames.forEach { sensor ->
                     Text(
                         text = "• $sensor",
                         style = MaterialTheme.typography.bodySmall,
                         color = NeonTextSecondary,
-                        modifier = Modifier.padding(vertical = 1.dp)
+                        modifier = Modifier.padding(vertical = 2.dp)
                     )
                 }
-                if (info.sensorNames.size > 15) {
-                    Spacer(modifier = Modifier.height(4.dp))
-                    Text(
-                        text = tr(
-                            isBn,
-                            "+ ${info.sensorNames.size - 15} more sensors included in exported report.",
-                            "+ আরও ${info.sensorNames.size - 15}টি সেন্সর এক্সপোর্ট রিপোর্টে যুক্ত আছে।"
-                        ),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = NeonGreen
-                    )
-                }
-            }
-        }
-
-        item {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.Center,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Icon(Icons.Default.Storage, contentDescription = null, tint = NeonTextSecondary, modifier = Modifier.size(14.dp))
-                Spacer(modifier = Modifier.width(6.dp))
-                Text(
-                    text = tr(isBn, "Real-time system telemetry", "রিয়েল-টাইম সিস্টেম টেলিমেট্রি"),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = NeonTextSecondary
-                )
             }
         }
     }

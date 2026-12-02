@@ -1,10 +1,4 @@
-package com.mrshadow.bootextractor.model
-
-enum class ExecutionMode(val labelEn: String, val labelBn: String) {
-    AUTO("AUTO", "অটো (AUTO)"),
-    ROOT("ROOT", "রুট (ROOT)"),
-    SHIZUKU("SHIZUKU", "শিজুকু (SHIZUKU)")
-}
+package com.shadow.info.model
 
 enum class LogLevel {
     INFO,
@@ -27,12 +21,6 @@ data class PartitionInfo(
     val resolvedBlockPath: String,
     val sizeBytes: Long,
     val isActiveSlot: Boolean
-)
-
-data class ShizukuStatus(
-    val isBinderAlive: Boolean = false,
-    val isPermissionGranted: Boolean = false,
-    val uid: Int = -1
 )
 
 data class ExtractionProgress(
@@ -59,32 +47,57 @@ data class DeviceInfoReport(
     val model: String = "",
     val brand: String = "",
     val device: String = "",
+    val product: String = "",
     val hardware: String = "",
     val board: String = "",
+    val socInfo: String = "",
     val androidVersion: String = "",
     val sdkInt: Int = 0,
     val securityPatch: String = "",
+    val buildId: String = "",
+    val buildDisplay: String = "",
+    val buildIncremental: String = "",
+    val buildType: String = "",
     val bootloader: String = "",
+    val radioVersion: String = "",
+    val kernelVersion: String = "",
+    val uptime: String = "",
+    val activeSlot: String = "",
+    val verifiedBootState: String = "",
+    val suBinaryDetected: Boolean = false,
     val fingerprint: String = "",
     val cpuAbis: String = "",
     val cpuCores: Int = 0,
+    val cpuFreqRange: String = "",
+    val glEsVersion: String = "",
     val totalRamBytes: Long = 0L,
     val availableRamBytes: Long = 0L,
+    val swapTotalBytes: Long = 0L,
+    val swapFreeBytes: Long = 0L,
     val totalStorageBytes: Long = 0L,
     val freeStorageBytes: Long = 0L,
+    val rootStorageTotalBytes: Long = 0L,
+    val rootStorageFreeBytes: Long = 0L,
     val batteryLevel: Int = 0,
     val batteryStatus: String = "",
     val batteryHealth: String = "",
     val batteryTempCelsius: Float = 0f,
     val batteryVoltageMv: Int = 0,
+    val batteryCurrentMa: Int = 0,
     val batteryTech: String = "",
     val batteryPlugged: String = "",
     val displayResolution: String = "",
     val displayDensityDpi: Int = 0,
+    val displayDensityBucket: String = "",
     val displayRefreshRateHz: Float = 0f,
+    val displaySupportedRates: String = "",
+    val displayHdrSupport: String = "",
     val camerasSummary: List<String> = emptyList(),
     val networkStatus: String = "",
     val networkInterface: String = "",
+    val networkIps: String = "",
+    val networkDns: String = "",
+    val networkBandwidth: String = "",
     val sensorCount: Int = 0,
     val sensorNames: List<String> = emptyList(),
     val formattedTextReport: String = ""
@@ -95,9 +108,8 @@ data class MainUiState(
     val autoRefreshEnabled: Boolean = false,
     val deviceInfo: DeviceInfoReport = DeviceInfoReport(),
     val isLoadingDeviceInfo: Boolean = true,
-    val executionMode: ExecutionMode = ExecutionMode.SHIZUKU,
     val isRootAvailable: Boolean = false,
-    val shizukuStatus: ShizukuStatus = ShizukuStatus(),
+    val rootChecked: Boolean = false,
     val currentSlot: String = "Checking...",
     val partitions: List<PartitionInfo> = emptyList(),
     val isScanningPartitions: Boolean = false,
