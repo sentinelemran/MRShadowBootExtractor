@@ -1,5 +1,6 @@
 package com.shadow.info.ui.navigation
 
+import android.net.Uri
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
@@ -14,12 +15,14 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Smartphone
 import androidx.compose.material.icons.filled.Terminal
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -47,11 +50,13 @@ import com.shadow.info.model.MainUiState
 import com.shadow.info.model.PartitionInfo
 import com.shadow.info.ui.screens.DeviceInfoScreen
 import com.shadow.info.ui.screens.FindFirmwareScreen
+import com.shadow.info.ui.screens.ImageCheckerScreen
 import com.shadow.info.ui.screens.LogsScreen
 import com.shadow.info.ui.screens.SettingsScreen
 import com.shadow.info.ui.screens.ToolsScreen
 import com.shadow.info.ui.theme.NeonBlack
 import com.shadow.info.ui.theme.NeonBorder
+import com.shadow.info.ui.theme.NeonCyan
 import com.shadow.info.ui.theme.NeonGreen
 import com.shadow.info.ui.theme.NeonSurface
 import com.shadow.info.ui.theme.NeonSurfaceVariant
@@ -66,15 +71,16 @@ sealed class NavRoute(
 ) {
     data object DeviceInfo : NavRoute("device_info", Icons.Default.Smartphone, "Device", "ডিভাইস")
     data object FindFirmware : NavRoute("find_firmware", Icons.Default.Download, "Firmware", "ফার্মওয়্যার")
-    data object Logs : NavRoute("logs", Icons.Default.Terminal, "Logs", "লগস")
+    data object ImageChecker : NavRoute("image_checker", Icons.Default.Search, "Checker", "চেকার")
     data object Tools : NavRoute("tools", Icons.Default.Build, "Tools", "টুলস")
     data object Settings : NavRoute("settings", Icons.Default.Settings, "Settings", "সেটিংস")
+    data object Logs : NavRoute("logs", Icons.Default.Terminal, "Logs", "লগস")
 }
 
 private val navItems = listOf(
     NavRoute.DeviceInfo,
     NavRoute.FindFirmware,
-    NavRoute.Logs,
+    NavRoute.ImageChecker,
     NavRoute.Tools,
     NavRoute.Settings
 )
@@ -87,6 +93,7 @@ fun MainAppScaffold(
     onExportDeviceReport: (String) -> Unit,
     onRequestRootAndScan: () -> Unit,
     onExtractPartition: (PartitionInfo) -> Unit,
+    onPickImageUri: (Uri) -> Unit,
     onClearLogs: () -> Unit,
     onGetLogsText: () -> String,
     onToggleLanguage: (Boolean) -> Unit,
@@ -96,6 +103,7 @@ fun MainAppScaffold(
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = backStackEntry?.destination
+    val isOnLogs = currentDestination?.route == NavRoute.Logs.route
 
     Scaffold(
         containerColor = NeonBlack,
@@ -127,6 +135,25 @@ fun MainAppScaffold(
                                     color = NeonGreen
                                 )
                             }
+                        }
+                    },
+                    actions = {
+                        IconButton(
+                            onClick = {
+                                if (isOnLogs) {
+                                    navController.popBackStack()
+                                } else {
+                                    navController.navigate(NavRoute.Logs.route) {
+                                        launchSingleTop = true
+                                    }
+                                }
+                            }
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Terminal,
+                                contentDescription = "Live Logs",
+                                tint = if (isOnLogs) NeonCyan else NeonGreen
+                            )
                         }
                     }
                 )
@@ -205,6 +232,13 @@ fun MainAppScaffold(
                         uiState = uiState,
                         onRequestRootAndScan = onRequestRootAndScan,
                         onExtractPartition = onExtractPartition,
+                        onAddLog = onAddLog
+                    )
+                }
+                composable(NavRoute.ImageChecker.route) {
+                    ImageCheckerScreen(
+                        uiState = uiState,
+                        onPickImageUri = onPickImageUri,
                         onAddLog = onAddLog
                     )
                 }

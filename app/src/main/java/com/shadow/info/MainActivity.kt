@@ -80,6 +80,7 @@ class MainActivity : ComponentActivity() {
                     },
                     onRequestRootAndScan = mainViewModel::requestRootAndScanPartitions,
                     onExtractPartition = mainViewModel::extractPartition,
+                    onPickImageUri = mainViewModel::checkImage,
                     onClearLogs = mainViewModel::clearLogs,
                     onGetLogsText = mainViewModel::getLogsAsText,
                     onToggleLanguage = mainViewModel::toggleLanguage,

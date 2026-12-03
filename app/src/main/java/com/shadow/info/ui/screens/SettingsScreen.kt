@@ -187,8 +187,8 @@ fun SettingsScreen(
                 Text(
                     text = tr(
                         isBn,
-                        "Android System Tooling, Firmware Finder & Root Utility Developer (@mr_shadow23).",
-                        "অ্যান্ড্রয়েড সিস্টেম টুলিং, ফার্মওয়্যার ফাইন্ডার ও রুট ইউটিলিটি ডেভেলপার (@mr_shadow23)।"
+                        "Android System Tooling, Firmware Finder & Image Checker Developer (@mr_shadow23).",
+                        "অ্যান্ড্রয়েড সিস্টেম টুলিং, ফার্মওয়্যার ফাইন্ডার ও ইমেজ চেকার ডেভেলপার (@mr_shadow23)।"
                     ),
                     style = MaterialTheme.typography.bodySmall,
                     color = NeonTextPrimary
@@ -247,7 +247,7 @@ fun SettingsScreen(
                     color = NeonTextSecondary
                 )
                 Text(
-                    text = "Architecture: Kotlin + Jetpack Compose + Material 3 + Root Shell",
+                    text = "Architecture: Kotlin + Compose + Material 3 + Image Checker + Root",
                     style = MaterialTheme.typography.bodySmall,
                     color = NeonTextSecondary
                 )

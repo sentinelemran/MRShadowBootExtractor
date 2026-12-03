@@ -1,9 +1,11 @@
 package com.shadow.info.viewmodel
 
 import android.app.Application
+import android.net.Uri
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.shadow.info.data.DeviceInfoCollector
+import com.shadow.info.data.ImageCheckerParser
 import com.shadow.info.data.ShellExecutor
 import com.shadow.info.data.ToolsRepository
 import com.shadow.info.model.ExtractionProgress
@@ -30,6 +32,7 @@ import java.util.concurrent.atomic.AtomicLong
 class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     private val deviceInfoCollector = DeviceInfoCollector(application)
+    private val imageCheckerParser = ImageCheckerParser(application)
     private val shellExecutor = ShellExecutor()
     private val toolsRepository = ToolsRepository(application)
 
@@ -135,6 +138,44 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             val loaded = toolsRepository.loadTools()
             _uiState.update { it.copy(tools = loaded) }
             addLog(LogLevel.INFO, "Loaded ${loaded.size} tools from assets/apps.json.")
+        }
+    }
+
+    fun checkImage(uri: Uri) {
+        if (_uiState.value.isCheckingImage) return
+        viewModelScope.launch {
+            _uiState.update {
+                it.copy(
+                    isCheckingImage = true,
+                    imageCheckError = null
+                )
+            }
+            addLog(LogLevel.INFO, "Analyzing image URI: $uri")
+            try {
+                val parsed = withContext(Dispatchers.IO) {
+                    imageCheckerParser.parse(uri)
+                }
+                _uiState.update {
+                    it.copy(
+                        isCheckingImage = false,
+                        imageCheckResult = parsed,
+                        imageCheckError = null
+                    )
+                }
+                addLog(
+                    LogLevel.SUCCESS,
+                    "Image checked: ${parsed.fileName} -> ${parsed.roleSummaryEn} [${parsed.rootStatus.name}]"
+                )
+            } catch (e: Throwable) {
+                val errMsg = e.message ?: "Failed to parse image file."
+                _uiState.update {
+                    it.copy(
+                        isCheckingImage = false,
+                        imageCheckError = errMsg
+                    )
+                }
+                addLog(LogLevel.ERROR, "Image check failed: $errMsg")
+            }
         }
     }
 

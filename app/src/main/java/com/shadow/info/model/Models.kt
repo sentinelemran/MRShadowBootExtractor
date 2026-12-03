@@ -42,6 +42,54 @@ data class ToolApp(
     val downloadUrl: String
 )
 
+enum class ImageRootStatus {
+    STOCK,
+    PATCHED,
+    UNKNOWN,
+    NOT_APPLICABLE
+}
+
+data class SparseImageInfo(
+    val majorVersion: Int,
+    val minorVersion: Int,
+    val blockSize: Long,
+    val totalBlocks: Long,
+    val totalChunks: Long,
+    val uncompressedSizeBytes: Long
+)
+
+data class ImageCheckResult(
+    val fileName: String = "",
+    val fileSizeBytes: Long = 0L,
+    val imageType: String = "",
+    val roleSummaryEn: String = "",
+    val roleSummaryBn: String = "",
+    val magic: String = "",
+    val avbSigned: Boolean = false,
+    val headerVersion: Long? = null,
+    val pageSize: Long? = null,
+    val kernelSize: Long? = null,
+    val kernelOffset: Long? = null,
+    val ramdiskSize: Long? = null,
+    val ramdiskOffset: Long? = null,
+    val dtbSize: Long? = null,
+    val signatureSize: Long? = null,
+    val osVersion: String? = null,
+    val securityPatch: String? = null,
+    val cmdline: String? = null,
+    val filesystemType: String? = null,
+    val sparseInfo: SparseImageInfo? = null,
+    val vendorProperties: Map<String, String> = emptyMap(),
+    val kernelCompression: String? = null,
+    val ramdiskCompression: String? = null,
+    val linuxKernelVersion: String? = null,
+    val rootStatus: ImageRootStatus = ImageRootStatus.NOT_APPLICABLE,
+    val detectedMarkers: List<String> = emptyList(),
+    val warningsEn: List<String> = emptyList(),
+    val warningsBn: List<String> = emptyList(),
+    val formattedReport: String = ""
+)
+
 data class DeviceInfoReport(
     val manufacturer: String = "",
     val model: String = "",
@@ -114,6 +162,9 @@ data class MainUiState(
     val partitions: List<PartitionInfo> = emptyList(),
     val isScanningPartitions: Boolean = false,
     val extractionProgress: ExtractionProgress = ExtractionProgress(),
+    val isCheckingImage: Boolean = false,
+    val imageCheckResult: ImageCheckResult? = null,
+    val imageCheckError: String? = null,
     val logs: List<LogEntry> = emptyList(),
     val tools: List<ToolApp> = emptyList()
 )
