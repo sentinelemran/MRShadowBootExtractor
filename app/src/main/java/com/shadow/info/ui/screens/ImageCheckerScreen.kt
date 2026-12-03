@@ -30,6 +30,7 @@ import androidx.compose.material.icons.filled.Error
 import androidx.compose.material.icons.filled.Memory
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Security
+import androidx.compose.material.icons.filled.Smartphone
 import androidx.compose.material.icons.filled.Storage
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Button
@@ -85,7 +86,6 @@ fun ImageCheckerScreen(
         contentPadding = PaddingValues(14.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        // Picker Card
         item {
             NeonCard(borderColor = NeonGreen) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -175,8 +175,8 @@ fun ImageCheckerScreen(
                         Text(
                             text = tr(
                                 isBn,
-                                "Streaming binary header, compression & root markers...",
-                                "বাইনারি হেডার, কম্প্রেশন ও রুট মার্কার স্ক্যান হচ্ছে..."
+                                "Scanning AVB, DTB, Ramdisk, compression & root markers...",
+                                "AVB, DTB, Ramdisk, কম্প্রেশন ও রুট মার্কার স্ক্যান হচ্ছে..."
                             ),
                             style = MaterialTheme.typography.bodySmall,
                             color = NeonCyan
@@ -203,6 +203,53 @@ fun ImageCheckerScreen(
         }
 
         if (result != null) {
+            // Device Identity Card (Which Phone?)
+            item {
+                val hasIdentity = result.detectedBrand != null ||
+                    result.detectedModel != null ||
+                    result.detectedDevice != null ||
+                    result.detectedFingerprint != null ||
+                    result.dtbModel != null ||
+                    result.dtbCompatible != null ||
+                    result.ramdiskClues.isNotEmpty()
+
+                NeonCard(borderColor = NeonCyan) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Default.Smartphone, contentDescription = null, tint = NeonCyan, modifier = Modifier.size(19.dp))
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(
+                            text = tr(isBn, "DEVICE IDENTITY (WHICH PHONE?)", "ডিভাইস পরিচিতি (কোন ফোনের ইমেজ?)"),
+                            style = MaterialTheme.typography.titleSmall,
+                            color = NeonCyan
+                        )
+                    }
+
+                    HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp), color = NeonBorder)
+
+                    if (hasIdentity) {
+                        result.detectedBrand?.let { CheckerRow(tr(isBn, "Brand / OEM", "ব্র্যান্ড"), it) }
+                        result.detectedModel?.let { CheckerRow(tr(isBn, "Model / Product", "মডেল / প্রোডাক্ট"), it) }
+                        result.detectedDevice?.let { CheckerRow(tr(isBn, "Device / Codename", "কোডনেম"), it) }
+                        result.dtbModel?.let { CheckerRow(tr(isBn, "DTB Board Model", "DTB বোর্ড মডেল"), it) }
+                        result.dtbCompatible?.let { CheckerRow(tr(isBn, "DTB Compatible", "DTB কম্প্যাটিবল"), it) }
+                        result.detectedFingerprint?.let { CheckerRow(tr(isBn, "Build Fingerprint", "বিল্ড ফিঙ্গারপ্রিন্ট"), it) }
+                        if (result.ramdiskClues.isNotEmpty()) {
+                            CheckerRow(tr(isBn, "Ramdisk Clues", "র‍্যামডিস্ক সূত্র"), result.ramdiskClues.joinToString(", "))
+                        }
+                    } else {
+                        Text(
+                            text = tr(
+                                isBn,
+                                "No device brand/model string is embedded inside this image (common in generic GKI boot.img). Check vendor_boot.img or vendor.img for exact phone model.",
+                                "এই ইমেজের ভেতরে ব্র্যান্ড বা মডেলের নাম সংরক্ষিত নেই (অনেক GKI boot.img-তে এমন হয়)। নির্দিষ্ট ফোনের মডেল জানতে vendor_boot.img বা vendor.img চেক করুন।"
+                            ),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = NeonTextSecondary
+                        )
+                    }
+                }
+            }
+
             // Root & Kernel Status Banner
             item {
                 val statusColor = when (result.rootStatus) {
@@ -339,6 +386,20 @@ fun ImageCheckerScreen(
                         CheckerRow(tr(isBn, "Uncompressed", "আনকম্প্রেসড সাইজ"), formatBytes(s.uncompressedSizeBytes))
                     }
                     result.cmdline?.let { CheckerRow("Cmdline", it) }
+                }
+            }
+
+            // AVB Properties Card
+            if (result.avbProperties.isNotEmpty()) {
+                item {
+                    CheckerSectionCard(
+                        icon = Icons.Default.Security,
+                        title = tr(isBn, "AVB 2.0 PROPERTIES", "AVB 2.0 প্রোপার্টি")
+                    ) {
+                        result.avbProperties.forEach { (k, v) ->
+                            CheckerRow(k, v)
+                        }
+                    }
                 }
             }
 
