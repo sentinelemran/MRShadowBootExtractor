@@ -3,6 +3,7 @@ package com.shadow.info.ui.screens
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
+import android.content.Intent
 import android.net.Uri
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -28,6 +29,7 @@ import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Error
 import androidx.compose.material.icons.filled.Memory
+import androidx.compose.material.icons.filled.OpenInNew
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.Smartphone
@@ -235,6 +237,44 @@ fun ImageCheckerScreen(
                         result.detectedFingerprint?.let { CheckerRow(tr(isBn, "Build Fingerprint", "বিল্ড ফিঙ্গারপ্রিন্ট"), it) }
                         if (result.ramdiskClues.isNotEmpty()) {
                             CheckerRow(tr(isBn, "Ramdisk Clues", "র‍্যামডিস্ক সূত্র"), result.ramdiskClues.joinToString(", "))
+                        }
+
+                        Spacer(modifier = Modifier.height(10.dp))
+
+                        val fpParts = result.detectedFingerprint?.split(":", "/") ?: emptyList()
+                        val searchQuery = when {
+                            fpParts.size >= 6 -> "\"${fpParts[4]}\" \"${fpParts[5]}\" ${fpParts[2]} firmware"
+                            result.detectedFingerprint != null -> "\"${result.detectedFingerprint}\""
+                            result.dtbModel != null -> "\"${result.dtbModel}\" ${result.dtbCompatible ?: ""}".trim()
+                            result.ramdiskClues.isNotEmpty() -> result.ramdiskClues.take(2).joinToString(" ")
+                            else -> "${result.fileName} ${result.osVersion ?: ""}".trim()
+                        }
+
+                        OutlinedButton(
+                            onClick = {
+                                try {
+                                    val url = "https://www.google.com/search?q=${Uri.encode(searchQuery)}"
+                                    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+                                    onAddLog(LogLevel.INFO, "Searched fingerprint online: $searchQuery")
+                                } catch (e: Exception) {
+                                    Toast.makeText(
+                                        context,
+                                        tr(isBn, "No browser found!", "কোনো ব্রাউজার পাওয়া যায়নি!"),
+                                        Toast.LENGTH_SHORT
+                                    ).show()
+                                }
+                            },
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(6.dp),
+                            border = BorderStroke(1.dp, NeonCyan)
+                        ) {
+                            Icon(Icons.Default.OpenInNew, contentDescription = null, tint = NeonCyan, modifier = Modifier.size(15.dp))
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text(
+                                text = tr(isBn, "SEARCH FINGERPRINT ONLINE", "অনলাইনে ফোনের মডেল খুঁজুন"),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = NeonCyan
+                            )
                         }
                     } else {
                         Text(

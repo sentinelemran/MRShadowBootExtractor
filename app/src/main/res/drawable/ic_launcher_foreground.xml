@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Phone Body -->
+    <path
+        android:fillColor="#0D1117"
+        android:strokeColor="#39FF14"
+        android:strokeWidth="2.6"
+        android:pathData="M41,24 L67,24 Q72,24 72,29 L72,79 Q72,84 67,84 L41,84 Q36,84 36,79 L36,29 Q36,24 41,24 Z" />
+
+    <!-- Top Speaker -->
+    <path
+        android:strokeColor="#39FF14"
+        android:strokeWidth="1.6"
+        android:strokeLineCap="round"
+        android:pathData="M49,28.5 L59,28.5" />
+
+    <!-- Microchip Pins -->
+    <path
+        android:strokeColor="#00E5FF"
+        android:strokeWidth="1.6"
+        android:strokeLineCap="round"
+        android:pathData="M49,33 L49,36 M54,33 L54,36 M59,33 L59,36 M49,56 L49,59 M54,56 L54,59 M59,56 L59,59 M41,41 L44,41 M41,46 L44,46 M41,51 L44,51 M64,41 L67,41 M64,46 L67,46 M64,51 L67,51" />
+
+    <!-- Microchip Core -->
+    <path
+        android:fillColor="#081C24"
+        android:strokeColor="#00E5FF"
+        android:strokeWidth="2"
+        android:pathData="M46.5,36 L61.5,36 Q64,36 64,38.5 L64,53.5 Q64,56 61.5,56 L46.5,56 Q44,56 44,53.5 L44,38.5 Q44,36 46.5,36 Z" />
+
+    <!-- Info "i" Symbol Dot & Stem -->
+    <path
+        android:strokeColor="#39FF14"
+        android:strokeWidth="2.8"
+        android:strokeLineCap="round"
+        android:pathData="M54,41 L54,42.3" />
+    <path
+        android:strokeColor="#39FF14"
+        android:strokeWidth="2.6"
+        android:strokeLineCap="round"
+        android:pathData="M54,46 L54,51.8" />
+
+    <!-- Telemetry Bars -->
+    <path
+        android:strokeColor="#39FF14"
+        android:strokeWidth="1.8"
+        android:strokeLineCap="round"
+        android:pathData="M43,64.5 L65,64.5 M43,74.5 L53,74.5" />
+    <path
+        android:strokeColor="#00E5FF"
+        android:strokeWidth="1.8"
+        android:strokeLineCap="round"
+        android:pathData="M43,69.5 L59,69.5" />
+
+    <!-- Bottom Gesture Bar -->
+    <path
+        android:strokeColor="#8B949E"
+        android:strokeWidth="1.4"
+        android:strokeLineCap="round"
+        android:pathData="M48,79.5 L60,79.5" />
+</vector>
