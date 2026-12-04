@@ -242,10 +242,24 @@ fun ImageCheckerScreen(
                         Spacer(modifier = Modifier.height(10.dp))
 
                         val fpParts = result.detectedFingerprint?.split(":", "/") ?: emptyList()
+                        val genericBrands = setOf("qti", "qcom", "generic", "aosp", "mediatek", "mtk", "android")
                         val searchQuery = when {
-                            fpParts.size >= 6 -> "\"${fpParts[4]}\" \"${fpParts[5]}\" ${fpParts[2]} firmware"
-                            result.detectedFingerprint != null -> "\"${result.detectedFingerprint}\""
-                            result.dtbModel != null -> "\"${result.dtbModel}\" ${result.dtbCompatible ?: ""}".trim()
+                            fpParts.size >= 5 -> {
+                                val brandPart = fpParts[0].trim()
+                                val devicePart = fpParts[2].trim()
+                                val buildIdPart = fpParts[4].trim()
+                                if (brandPart.lowercase() in genericBrands || brandPart.isBlank()) {
+                                    "\"$buildIdPart\" $devicePart"
+                                } else {
+                                    "\"$buildIdPart\" $brandPart $devicePart"
+                                }
+                            }
+                            result.detectedModel != null || result.detectedDevice != null -> {
+                                listOfNotNull(result.detectedBrand, result.detectedModel, result.detectedDevice)
+                                    .distinct()
+                                    .joinToString(" ")
+                            }
+                            result.dtbModel != null -> "${result.dtbModel} ${result.dtbCompatible ?: ""}".trim()
                             result.ramdiskClues.isNotEmpty() -> result.ramdiskClues.take(2).joinToString(" ")
                             else -> "${result.fileName} ${result.osVersion ?: ""}".trim()
                         }
@@ -255,7 +269,7 @@ fun ImageCheckerScreen(
                                 try {
                                     val url = "https://www.google.com/search?q=${Uri.encode(searchQuery)}"
                                     context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
-                                    onAddLog(LogLevel.INFO, "Searched fingerprint online: $searchQuery")
+                                    onAddLog(LogLevel.INFO, "Searched device/build online: $searchQuery")
                                 } catch (e: Exception) {
                                     Toast.makeText(
                                         context,
